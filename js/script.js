@@ -5,6 +5,11 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+  /* One flag read everywhere motion is scripted (count-up, parallax,
+     testimonial crossfade) — the CSS reveal/carousel/accordion system
+     already disables itself under this preference on its own. */
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /* ---------- Hamburger menu ---------- */
   const burgerBtn = document.getElementById('burgerBtn');
   const navLinks = document.getElementById('navLinks');
@@ -25,6 +30,52 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* ---------- Hero stat count-up (15+, 250+) ----------
+     Defined ahead of the reveal observer below, which triggers it at the
+     same moment a badge starts revealing — so the number counts up while
+     the badge is actually fading into view, instead of racing ahead of it. */
+  const countData = new Map();
+
+  document.querySelectorAll('.hero__badge-num').forEach(el => {
+    const match = el.textContent.match(/^(\d+)(.*)$/);
+    if (!match) return;
+    const target = parseInt(match[1], 10);
+    const suffix = match[2] || '';
+    countData.set(el, { target, suffix, done: false });
+    if (!prefersReducedMotion) {
+      // Start from 0 so the very first paint (before it scrolls into view /
+      // before the tween starts) doesn't flash the final number.
+      el.textContent = '0' + suffix;
+    }
+  });
+
+  // Same ease-out-expo feel as --ease-cinematic, expressed as a JS tween.
+  function easeOutExpo(t) {
+    return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  }
+
+  function runCountUp(el) {
+    const data = countData.get(el);
+    if (!data || data.done) return;
+    data.done = true;
+
+    if (prefersReducedMotion) {
+      el.textContent = data.target + data.suffix;
+      return;
+    }
+
+    const duration = 1200;
+    const start = performance.now();
+
+    function tick(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const value = Math.round(data.target * easeOutExpo(t));
+      el.textContent = value + data.suffix;
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   /* ---------- Scroll reveal (IntersectionObserver) ---------- */
   const revealEls = document.querySelectorAll('.reveal');
 
@@ -33,6 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
+          const numEl = entry.target.querySelector('.hero__badge-num');
+          if (numEl) runCountUp(numEl);
           observer.unobserve(entry.target);
         }
       });
@@ -42,6 +95,42 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     // Fallback: no IntersectionObserver support
     revealEls.forEach(el => el.classList.add('is-visible'));
+    countData.forEach((data, el) => runCountUp(el));
+  }
+
+  /* ---------- Hero background parallax ----------
+     Background photo should net out to drifting at ~35% of scroll speed —
+     slower than the overlay content (nav/wordmark/badges/CTA), which scrolls
+     normally at 100%. Since the image is a normal-flow element to begin with,
+     it already moves at 100% on its own; countering 65% of the scroll (i.e.
+     translating it back down by 0.65 * scrollY) leaves a net apparent speed
+     of 0.35 — the "slower than scroll" depth effect. The offset is capped so
+     it can never exceed the image's scale(1.25) buffer (no edge/gap shows),
+     and scroll-linked, so it's driven directly (rAF-throttled), never
+     CSS-transitioned. */
+  const heroBgImg = document.querySelector('.hero__bg-img');
+  const heroEl = document.querySelector('.hero');
+
+  if (heroBgImg && heroEl && !prefersReducedMotion) {
+    let parallaxTicking = false;
+    const PARALLAX_NET_SPEED = 0.35;
+    const MAX_OFFSET = 60; // px — safely under scale(1.25)'s ~0.125*heroHeight buffer even at the smallest hero (min-height:640px -> 80px buffer)
+
+    function updateParallax() {
+      const scrollY = window.scrollY || window.pageYOffset;
+      const offset = Math.min(scrollY * (1 - PARALLAX_NET_SPEED), MAX_OFFSET);
+      heroBgImg.style.transform = `scale(1.25) translateY(${offset}px)`;
+      parallaxTicking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!parallaxTicking) {
+        requestAnimationFrame(updateParallax);
+        parallaxTicking = true;
+      }
+    }, { passive: true });
+
+    updateParallax();
   }
 
   /* ---------- FAQ accordion ---------- */
@@ -257,12 +346,32 @@ document.addEventListener('DOMContentLoaded', () => {
       testDots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === i));
     }
 
+    let testAnimating = false;
+
     function goToTestimonial(index) {
       const total = testimonials.length;
-      testIndex = (index + total) % total;
-      // Instant swap — the photo and the card content always update together
-      // in one go, so the image never shows while the text is a different review.
-      fillTestimonial(testIndex);
+      const nextIndex = (index + total) % total;
+      if (nextIndex === testIndex || testAnimating) return;
+
+      if (prefersReducedMotion) {
+        testIndex = nextIndex;
+        fillTestimonial(testIndex);
+        return;
+      }
+
+      // Crossfade (matching the site's shared easing curve, set in CSS) —
+      // fade both the photo and the card out together, swap the content
+      // while invisible, then fade back in, so they never show mismatched.
+      testAnimating = true;
+      testImg.style.opacity = '0';
+      testCard.style.opacity = '0';
+      setTimeout(() => {
+        testIndex = nextIndex;
+        fillTestimonial(testIndex);
+        testImg.style.opacity = '1';
+        testCard.style.opacity = '1';
+        setTimeout(() => { testAnimating = false; }, 400);
+      }, 400);
     }
 
     testPrev.addEventListener('click', () => goToTestimonial(testIndex - 1));

@@ -19,6 +19,14 @@
 
   --transition: 0.3s ease;
   --container-pad: clamp(1.25rem, 4vw, 4rem);
+
+  /* Shared cinematic motion system — every scroll-reveal, carousel slide and
+     accordion toggle on the site draws from this one easing/duration family
+     so the whole page reads as one deliberate motion language. */
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-entrance: 800ms;
+  --dur-entrance-lg: 900ms;
+  --stagger-step: 100ms;
 }
 
 /* ---------- Reset ---------- */
@@ -101,15 +109,68 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-white);
 }
 
-/* ---------- Scroll reveal ---------- */
+/* ---------- Scroll reveal — one cinematic system, varied by content type ----------
+   Every variant only ever animates opacity/transform (never layout properties),
+   shares the same easing curve and sits in the same 600-900ms duration family,
+   and is applied once (JS unobserves after the first trigger). Content-type
+   modifiers control the *starting* transform; .is-visible always resolves to
+   the same settled state (opacity:1, transform:none). */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition: opacity var(--dur-entrance) var(--ease-cinematic),
+              transform var(--dur-entrance) var(--ease-cinematic);
+  transition-delay: var(--delay, 0ms);
 }
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+}
+
+/* Eyebrow / section labels — small upward slide. */
+.reveal--label { transform: translateY(14px); }
+
+/* Headings — larger upward slide + a subtle scale-up. */
+.reveal--heading {
+  transform: translateY(22px) scale(0.98);
+  transition-duration: var(--dur-entrance-lg);
+}
+
+/* Body paragraphs — fade only, no motion. */
+.reveal--text { transform: none; }
+
+/* Cards (team / property / feature / testimonial / featured / CTA) — upward
+   slide + scale-in, staggered per sibling via the --delay custom property. */
+.reveal--card { transform: translateY(28px) scale(0.96); }
+
+/* Images — a gentle "unveiling": slightly zoomed in, settles to natural
+   scale as it fades in. Apply to a non-hover-animated wrapper (the media
+   container), never directly to an <img> that already carries its own hover
+   zoom transition, so the two transforms never fight over one property. */
+.reveal--image { transform: scale(1.08); }
+
+/* Buttons / CTAs — small upward slide, meant to arrive slightly after the
+   text around them via a later --delay. */
+.reveal--btn { transform: translateY(14px); }
+
+/* Reduced motion: show everything immediately, at full opacity, with no
+   transform/transition — nothing should ever stay invisible for this
+   preference, and no motion (including parallax/carousels/accordion) plays. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero__bg-img { transform: none !important; }
+  .carousel-track,
+  .property-card,
+  .testimonial-showcase__media,
+  .testimonial-card,
+  .accordion-item__answer {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ==========================================================================
@@ -134,6 +195,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Scaled up beyond the container so the JS scroll-parallax below (which
+     translates this layer at a fraction of scroll speed) always has buffer
+     to move within — no edge/gap ever shows. Transform is set imperatively
+     on scroll (not transitioned) so it tracks the scroll position directly. */
+  transform: scale(1.25);
+  transform-origin: center;
+  will-change: transform;
 }
 /* Darkening gradients for legibility: top (nav), center (wordmark), bottom (badges/CTA/micro-text).
    Sits between the photo (z-index 0) and the content layer (z-index 1). */
@@ -559,7 +627,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   display: flex;
   align-items: center;
   gap: clamp(0.75rem, 1.5vw, 1.25rem);
-  transition: transform 0.5s ease;
+  transition: transform 0.7s var(--ease-cinematic);
 }
 
 /* Big center card, only a sliver of each neighbor peeking in from the sides —
@@ -569,7 +637,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex: 0 0 clamp(219px, 49.5vw, 700px);
   opacity: 0.3;
   transform: scale(0.8);
-  transition: transform 0.5s ease, opacity 0.5s ease;
+  transition: transform 0.7s var(--ease-cinematic), opacity 0.7s var(--ease-cinematic);
 }
 .property-card.is-active {
   opacity: 1;
@@ -914,6 +982,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      sized to just frame the card + equal top/bottom margin, at any width. */
   height: clamp(535px, 37.4vw, 550px);
   object-fit: cover;
+  /* Prev/next crossfades the photo and card together (see script.js) using
+     the site's shared easing curve, instead of an abrupt instant swap. */
+  transition: opacity 0.4s var(--ease-cinematic);
 }
 
 /* Dot pagination, centered along the bottom edge of the big photo — same
@@ -959,6 +1030,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: var(--radius-lg);
   padding: 3.25rem 2.5rem;
   box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  transition: opacity 0.4s var(--ease-cinematic);
 }
 
 .testimonial-card__author {
@@ -1095,8 +1167,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .accordion-item__answer {
   max-height: 0;
+  opacity: 0;
   overflow: hidden;
-  transition: max-height 0.35s ease;
+  transition: max-height 0.6s var(--ease-cinematic), opacity 0.45s var(--ease-cinematic);
+}
+.accordion-item.is-open .accordion-item__answer {
+  opacity: 1;
 }
 .accordion-item__answer p {
   padding-bottom: 1.5rem;
