@@ -1,0 +1,1414 @@
+/* ==========================================================================
+   Aurum Birtok Ingatlan — Style Sheet
+   Strict black / white / gray editorial palette.
+   ========================================================================== */
+
+/* ---------- Custom properties ---------- */
+:root {
+  --color-white: #FFFFFF;
+  --color-dark: #1E1E1E;
+  --color-gray-medium: #797979;
+  --color-gray-light: #F2F2F2;
+
+  --font-serif: "Bodoni Moda", "DM Serif Display", Georgia, serif;
+  --font-sans: "Inter", "General Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+
+  --transition: 0.3s ease;
+  --container-pad: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* ---------- Reset ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-dark);
+  background: var(--color-white);
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+/* ---------- Shared typography ---------- */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gray-medium);
+  margin-bottom: 0.75rem;
+}
+.eyebrow--light { color: var(--color-gray-light); opacity: 0.7; }
+
+.section-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--color-dark);
+}
+.section-title--light { color: var(--color-white); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+.btn--dark {
+  background: var(--color-dark);
+  color: var(--color-white);
+  border: 1.5px solid var(--color-dark);
+}
+.btn--dark:hover {
+  background: var(--color-white);
+  color: var(--color-dark);
+}
+.btn--outline {
+  background: transparent;
+  color: var(--color-dark);
+  border: 1.5px solid var(--color-dark);
+}
+.btn--outline:hover {
+  background: var(--color-dark);
+  color: var(--color-white);
+}
+.btn--light {
+  background: var(--color-white);
+  color: var(--color-dark);
+  border: 1.5px solid var(--color-white);
+}
+.btn--light:hover {
+  background: transparent;
+  color: var(--color-white);
+}
+
+/* ---------- Scroll reveal ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   HERO — full-bleed photo with all content overlaid on top of it
+   ========================================================================== */
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 640px;
+  width: 100%;
+  overflow: hidden;
+  color: var(--color-white);
+}
+
+/* Base layer: full-bleed photo */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Darkening gradients for legibility: top (nav), center (wordmark), bottom (badges/CTA/micro-text).
+   Sits between the photo (z-index 0) and the content layer (z-index 1). */
+.hero__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(60% 50% at 50% 42%, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 70%),
+    linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 16%),
+    linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%);
+}
+
+/* Content layer: everything stacked on top of the photo */
+.hero__overlay {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem var(--container-pad) 3rem;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0.15rem;
+  position: relative;
+}
+.navbar__logo {
+  display: flex;
+  align-items: center;
+}
+.navbar__logo-img {
+  height: 88px;
+  width: auto;
+  /* Logo file is dark navy on transparent — recolor to white so it reads
+     against the photo/gradient hero background, matching the rest of the nav. */
+  filter: brightness(0) invert(1);
+}
+
+.navbar__right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-white);
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 999px;
+  padding: 0.7rem 1.75rem;
+}
+.navbar__links a {
+  transition: opacity var(--transition);
+}
+.navbar__links a:hover { opacity: 0.6; }
+
+.navbar__socials {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.navbar__socials a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.06);
+  color: var(--color-white);
+  transition: background var(--transition), border-color var(--transition);
+}
+.navbar__socials a:hover {
+  background: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.5);
+}
+
+.navbar__burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 32px;
+  height: 32px;
+  z-index: 20;
+}
+.navbar__burger span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--color-white);
+  transition: transform var(--transition), opacity var(--transition);
+}
+.navbar__burger.is-active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.navbar__burger.is-active span:nth-child(2) { opacity: 0; }
+.navbar__burger.is-active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Small eyebrow + subheading block, top-left over the photo */
+.hero__intro {
+  max-width: 340px;
+}
+.hero__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 0.6rem;
+}
+.hero__tagline {
+  font-family: var(--font-sans);
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-white);
+  margin-bottom: 0.6rem;
+}
+.hero__subheading {
+  font-family: "Manrope", var(--font-sans);
+  font-weight: 300;
+  font-size: 1.9rem;
+  line-height: 1.5;
+  color: rgba(255,255,255,0.92);
+}
+
+/* Giant wordmark — sits in normal flow between the nav and the intro text, so its
+   spacing adapts correctly at any viewport height/width combo instead of relying on
+   a hand-tuned vh offset (which broke on shorter/wider screens like 1366x768). */
+.hero__wordmark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 13.5vw, 10.2rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: rgba(255,255,255,0.96);
+  text-align: center;
+  white-space: nowrap;
+  /* Margins in em (not rem/px) because Bodoni Moda's glyph ink overflows a
+     line-height:1 box by roughly 0.3em on each side at this size — a fixed
+     margin looked fine on paper but let the actual letters touch the nav /
+     intro text on some viewports. em scales the clearance with font-size. */
+  margin: 0.5em 0 0.5em;
+  pointer-events: none;
+}
+
+/* Stat badges overlaid on the photo — "liquid glass" cards: strong frosted
+   blur, generous rounding, a gradient edge that catches light unevenly
+   (brighter top-left, dimmer bottom-right, like a refracting glass rim), and
+   a soft glossy highlight in the corner. */
+.hero__badge {
+  position: absolute;
+  width: 176px;
+  box-sizing: border-box;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-radius: 22px;
+  padding: 1.15rem 1.4rem;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+  text-align: left;
+  line-height: 1.2;
+  color: var(--color-white);
+  overflow: hidden;
+}
+/* Gradient rim: a 1px border that's brighter on the top/left edge and fades
+   toward the bottom/right, masked down to just the outline (not a filled
+   background) so the glass underneath still shows through. */
+.hero__badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.05) 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Glossy highlight: a soft light bloom in the top-left corner, like a
+   reflection on a convex piece of glass. */
+.hero__badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 70% 55% at 18% 12%, rgba(255,255,255,0.28), transparent 65%);
+  pointer-events: none;
+}
+.hero__badge > * {
+  position: relative;
+  z-index: 1;
+}
+.hero__badge-num {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 2.1rem;
+  color: var(--color-white);
+}
+.hero__badge-label {
+  display: block;
+  font-size: 0.76rem;
+  color: rgba(255,255,255,0.78);
+  margin-top: 0.25rem;
+  max-width: 8em;
+}
+.hero__badge-desc {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: rgba(255,255,255,0.6);
+  margin-top: 0.65rem;
+}
+/* Badges along the right edge, so the left text column (eyebrow + tagline +
+   subheading) keeps its full vertical space. "15+" sits beside "98%" at the
+   same row instead of stacking above it. */
+.hero__badge--2 { top: 52%; right: var(--container-pad); }
+.hero__badge--3 { top: 72%; right: var(--container-pad); }
+.hero__badge--1 { top: 72%; right: calc(var(--container-pad) + 192px); }
+
+/* CTA button, overlaid near the bottom-center of the photo:
+   pill label + separate circular icon bubble, like the reference. */
+.hero__cta {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  background: var(--color-white);
+  color: var(--color-dark);
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background var(--transition), color var(--transition);
+}
+.hero__cta:hover {
+  background: rgba(255,255,255,0.9);
+}
+.hero__cta-label {
+  padding: 0 1rem 0 1.75rem;
+}
+.hero__cta-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: 4px 4px 4px 0;
+  border-radius: 50%;
+  background: var(--color-dark);
+  color: var(--color-white);
+  transition: transform var(--transition);
+}
+.hero__cta:hover .hero__cta-icon { transform: rotate(45deg); }
+
+/* Decorative corner micro-copy overlaid on the photo */
+.hero__corner-text {
+  position: absolute;
+  bottom: 1.75rem;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.7);
+  max-width: 220px;
+  line-height: 1.4;
+}
+.hero__corner-text--left { left: var(--container-pad); bottom: 2.5rem; max-width: none; white-space: nowrap; }
+.hero__corner-text--right { right: var(--container-pad); bottom: 2.5rem; text-align: right; }
+
+/* ==========================================================================
+   INTRO
+   ========================================================================== */
+.intro {
+  padding: 7rem var(--container-pad);
+  text-align: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.intro__text {
+  max-width: 620px;
+  margin: 1.5rem auto 3.5rem;
+  color: var(--color-gray-medium);
+  font-size: 1.05rem;
+}
+.intro__features {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  text-align: left;
+}
+.feature__icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-gray-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  color: var(--color-dark);
+}
+.feature h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.feature p {
+  font-size: 0.9rem;
+  color: var(--color-gray-medium);
+}
+
+/* ==========================================================================
+   TEAM (dark)
+   ========================================================================== */
+.team {
+  background: var(--color-dark);
+  color: var(--color-white);
+  padding: 7rem var(--container-pad);
+  text-align: center;
+}
+.team__grid {
+  margin-top: 3.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.75rem;
+}
+.team-card__photo {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  margin-bottom: 1.1rem;
+}
+.team-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%);
+  transition: filter var(--transition), transform var(--transition);
+}
+.team-card:hover .team-card__photo img {
+  filter: grayscale(0%);
+  transform: scale(1.04);
+}
+.team-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+.team-card__role {
+  font-size: 0.85rem;
+  color: #B8B8B8;
+  margin: 0.25rem 0 0.75rem;
+}
+.team-card__socials {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  font-size: 0.75rem;
+}
+.team-card__socials a {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #444;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--transition), background var(--transition);
+}
+.team-card__socials a:hover {
+  background: var(--color-white);
+  color: var(--color-dark);
+  border-color: var(--color-white);
+}
+
+/* ==========================================================================
+   PROPERTY CAROUSEL — center-mode "peek" carousel: one large active card,
+   neighbors visible faded/scaled-down at the sides. The active card is
+   picked purely via transform:scale()+opacity (never touches layout), so
+   the JS positioning below can always trust live offsetLeft/offsetWidth
+   measurements instead of guessed viewport-unit constants.
+   ========================================================================== */
+.carousel-section {
+  padding: 7rem 0 7rem 0;
+}
+.carousel-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 var(--container-pad);
+  margin-bottom: 3rem;
+}
+.carousel-section__desc {
+  max-width: 320px;
+  color: var(--color-gray-medium);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.carousel-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 1rem 0;
+}
+.carousel-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  transition: transform 0.5s ease;
+}
+
+/* Big center card, only a sliver of each neighbor peeking in from the sides —
+   the card width is a large share of the viewport on purpose (~60%), so at
+   most one neighbor fits, mostly cropped off by .carousel-viewport's overflow:hidden. */
+.property-card {
+  flex: 0 0 clamp(219px, 49.5vw, 700px);
+  opacity: 0.3;
+  transform: scale(0.8);
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+.property-card.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+.property-card__media {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 16/10;
+  margin-bottom: 1rem;
+}
+.property-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition);
+}
+.property-card:hover .property-card__media img { transform: scale(1.05); }
+.property-card__badge {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.5);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-dark);
+}
+.property-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.property-card__title {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-dark);
+}
+.property-card__price {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-dark);
+  white-space: nowrap;
+}
+.property-card__desc {
+  color: var(--color-gray-medium);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0.6rem 0 1.25rem;
+}
+.property-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.property-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--color-gray-medium);
+}
+.property-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.property-card__cta {
+  flex-shrink: 0;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.8rem;
+}
+
+.carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+.carousel-nav__btn {
+  width: 41px;
+  height: 41px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-dark);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), opacity var(--transition);
+}
+.carousel-nav__btn svg {
+  width: 15px;
+  height: 15px;
+}
+.carousel-nav__btn:hover {
+  background: #000;
+}
+.carousel-nav__btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-gray-light);
+  border: none;
+  padding: 0;
+  transition: background var(--transition), width var(--transition);
+}
+.carousel-dot.is-active {
+  width: 20px;
+  background: var(--color-dark);
+}
+
+/* ==========================================================================
+   FEATURED GRID — bento layout: 1 large "hero" card (full-bleed photo with
+   overlaid text) + 2 small cards + 1 wide horizontal card, so this section
+   reads as a distinct premium spotlight rather than repeating the Ingatlanok
+   carousel's card language.
+   ========================================================================== */
+.featured {
+  /* Extra side padding (on top of the site-wide --container-pad) narrows the
+     grid ~10%, same mechanism every other section uses (padding on the
+     section itself, no separate width/margin box) so it scales with
+     viewport/zoom exactly like the rest of the page. */
+  padding: 2rem calc(var(--container-pad) + 5%) 7rem;
+  text-align: center;
+}
+.featured__grid {
+  /* max-width caps the grid the same way clamp()'s max value caps the
+     Ingatlanok carousel's cards — without it, the plain 1fr columns grow
+     without limit at very wide effective viewports (e.g. heavy browser
+     zoom-out), which visually cancels the zoom-out and makes the cards look
+     "stuck" at a fixed on-screen size while every other (capped) section
+     shrinks normally. */
+  max-width: 1400px;
+  margin: 3.5rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  /* Explicit, definite row heights instead of grid-auto-rows:1fr — with no
+     definite container height, 1fr rows resolve unpredictably against the
+     spanning hero card's own auto content size. A definite, viewport-relative
+     row height makes align-self:stretch behave exactly as expected for every
+     card, so precise height targets are reliable instead of guesswork. */
+  grid-template-rows: repeat(2, 22.5vw);
+  gap: 2rem;
+  text-align: left;
+}
+.featured-card {
+  background: var(--color-gray-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.featured-card__media {
+  aspect-ratio: 16/10;
+  overflow: hidden;
+}
+.featured-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition);
+}
+.featured-card:hover .featured-card__media img { transform: scale(1.05); }
+.featured-card__body {
+  padding: 1.75rem;
+}
+.featured-card__body h3 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 400;
+  margin-bottom: 0.4rem;
+}
+.featured-card__address {
+  font-size: 0.85rem;
+  color: var(--color-gray-medium);
+  margin-bottom: 0.6rem;
+}
+.featured-card__price {
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+/* Hero card: spans the left half, full grid height — photo fills the whole
+   card, text is overlaid at the bottom with a gradient for legibility (same
+   technique as the hero section's .hero__bg::after). */
+.featured-card--hero {
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+  position: relative;
+  /* Grid rows have an explicit height (see .featured__grid), so stretching
+     to the natural grid area (row1 + gap + row2) reliably keeps hero and
+     wide's bottoms aligned — no manual height override needed here. */
+}
+.featured-card--hero .featured-card__media {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.featured-card--hero .featured-card__overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2.5rem 2rem 2rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 65%);
+  color: var(--color-white);
+}
+.featured-card--hero .featured-card__overlay h3 {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  font-weight: 400;
+  margin-bottom: 0.4rem;
+}
+.featured-card--hero .featured-card__overlay .featured-card__address {
+  color: rgba(255,255,255,0.8);
+}
+.featured-card--hero .featured-card__overlay .featured-card__price {
+  color: var(--color-white);
+}
+
+/* Small cards (top-right): sit in the two remaining top-row cells. */
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) {
+  grid-row: 1;
+}
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__media {
+  aspect-ratio: 5/4;
+}
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__body {
+  padding: 1.25rem;
+}
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__body h3 {
+  font-size: 1.1rem;
+}
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__price {
+  margin-bottom: 0;
+}
+.featured-card__link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color var(--transition);
+}
+.featured-card__link:hover {
+  color: var(--color-gray-medium);
+}
+
+/* Wide card (bottom-right): horizontal layout, photo left / body right. */
+.featured-card--wide {
+  grid-column: 3 / 5;
+  grid-row: 2;
+  display: flex;
+  /* No manual height here either — see the note on .featured-card--hero. */
+}
+.featured-card--wide .featured-card__media {
+  width: 42%;
+  height: 100%;
+  flex-shrink: 0;
+}
+.featured-card--wide .featured-card__body {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+  align-items: flex-start;
+  /* Body stretches to the card's full (now shorter) height by default, but
+     its content (title/address/price/button) is much shorter than that —
+     left top-aligned, the leftover space just sat as a visible gap at the
+     bottom, which is why shrinking the card didn't visually read as smaller.
+     Centering it makes the card's actual size change apparent. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.featured-card--wide .featured-card__body h3 {
+  font-size: 1.2rem;
+}
+
+/* ==========================================================================
+   TESTIMONIALS (dark) — large synced photo + floating review card. Prev/next
+   swaps the photo and the card content together, instantly (no fade), so the
+   image never shows while the text belongs to a different testimonial.
+   ========================================================================== */
+.testimonials {
+  background: var(--color-dark);
+  color: var(--color-white);
+  padding: 7rem var(--container-pad);
+}
+.testimonials__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+.testimonials__desc {
+  max-width: 320px;
+  color: rgba(255,255,255,0.65);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.testimonial-showcase {
+  position: relative;
+}
+.testimonial-showcase__media {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.testimonial-showcase__img {
+  display: block;
+  width: 100%;
+  /* Fixed-ish height (not aspect-ratio, which grew unbounded on wide screens)
+     sized to just frame the card + equal top/bottom margin, at any width. */
+  height: clamp(535px, 37.4vw, 550px);
+  object-fit: cover;
+}
+
+/* Dot pagination, centered along the bottom edge of the big photo — same
+   pattern as .carousel-dots, inverted for a photo background (light dots,
+   white active dash). */
+.testimonial-dots {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.testimonial-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.4);
+  border: none;
+  padding: 0;
+  transition: background var(--transition), width var(--transition);
+}
+.testimonial-dot.is-active {
+  width: 20px;
+  background: var(--color-white);
+}
+
+.testimonial-card {
+  position: absolute;
+  top: 50%;
+  right: 1.5rem;
+  transform: translateY(-50%);
+  width: min(420px, 90%);
+  /* Fixed height (not auto) so all 4 testimonials render as an identical-size
+     card regardless of quote/property-name length — the quote area absorbs
+     the difference and the footer always sits flush at the bottom. */
+  height: 440px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+  color: var(--color-dark);
+  border-radius: var(--radius-lg);
+  padding: 3.25rem 2.5rem;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+
+.testimonial-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.testimonial-card__author img {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.testimonial-card__name {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.testimonial-card__role {
+  font-size: 0.95rem;
+  color: var(--color-gray-medium);
+}
+.testimonial-card__property {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 2.2rem 0 1.2rem;
+}
+.testimonial-card__quote {
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: var(--color-gray-medium);
+}
+.testimonial-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+.testimonial-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.testimonial-card__stars {
+  color: #E4B15A;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+}
+.testimonial-card__nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.testimonial-card__nav button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-dark);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition);
+}
+.testimonial-card__nav button svg {
+  width: 14px;
+  height: 14px;
+}
+.testimonial-card__nav button:hover {
+  background: #000;
+}
+
+/* ==========================================================================
+   FAQ
+   ========================================================================== */
+.faq {
+  padding: 7rem var(--container-pad);
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 4rem;
+}
+.faq__text {
+  color: var(--color-gray-medium);
+  margin: 1.25rem 0 2rem;
+  max-width: 380px;
+}
+.accordion-item {
+  border-bottom: 1px solid #E2E2E2;
+}
+.accordion-item__question {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 1.5rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.accordion-item__icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-left: 1rem;
+}
+.accordion-item__icon::before,
+.accordion-item__icon::after {
+  content: "";
+  position: absolute;
+  background: var(--color-dark);
+  transition: transform var(--transition);
+}
+.accordion-item__icon::before {
+  width: 100%;
+  height: 1.5px;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+.accordion-item__icon::after {
+  width: 1.5px;
+  height: 100%;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+}
+.accordion-item.is-open .accordion-item__icon::after {
+  transform: translateX(-50%) rotate(90deg);
+  opacity: 0;
+}
+.accordion-item__answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.accordion-item__answer p {
+  padding-bottom: 1.5rem;
+  color: var(--color-gray-medium);
+  font-size: 0.92rem;
+  max-width: 520px;
+}
+
+/* ==========================================================================
+   CTA PANEL — dark section framing one light rounded panel: big heading +
+   lead-capture row on the left, two bordered link-cards on the right (each
+   reusing the site's existing "sell/find a home" copy).
+   ========================================================================== */
+.cta-panel-wrap {
+  background: var(--color-dark);
+  padding: 6rem var(--container-pad) 3rem;
+}
+.cta-panel {
+  background: var(--color-gray-light);
+  color: var(--color-dark);
+  border-radius: var(--radius-lg);
+  padding: 4rem;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 3rem;
+}
+.cta-panel__main { display: flex; flex-direction: column; }
+.cta-panel__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+  line-height: 1.2;
+  margin: 0.75rem 0 2rem;
+  max-width: 480px;
+  color: var(--color-dark);
+}
+.cta-panel__subscribe {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 440px;
+}
+.cta-panel__subscribe input {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-white);
+  border: 1px solid rgba(30,30,30,0.15);
+  border-radius: 999px;
+  padding: 0.85rem 1.5rem;
+  color: var(--color-dark);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+.cta-panel__subscribe input::placeholder { color: var(--color-gray-medium); }
+.cta-panel__subscribe input:focus { outline: none; border-color: rgba(30,30,30,0.4); }
+.cta-panel__subscribe .btn { flex-shrink: 0; }
+
+.cta-panel__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.cta-panel__card {
+  position: relative;
+  border: 1px solid rgba(30,30,30,0.15);
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1.75rem;
+  background: var(--color-white);
+  transition: border-color var(--transition), background var(--transition);
+}
+.cta-panel__card:hover {
+  border-color: rgba(30,30,30,0.4);
+  background: var(--color-white);
+}
+.cta-panel__card h3 {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  padding-right: 1.5rem;
+  color: var(--color-dark);
+}
+.cta-panel__card p {
+  font-size: 0.85rem;
+  color: var(--color-gray-medium);
+  line-height: 1.5;
+}
+.cta-panel__card-icon {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.75rem;
+  color: var(--color-gray-medium);
+  transition: transform var(--transition), color var(--transition);
+}
+.cta-panel__card:hover .cta-panel__card-icon {
+  transform: translate(2px, -2px);
+  color: var(--color-dark);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.footer {
+  background: var(--color-dark);
+  color: var(--color-white);
+  padding: 3rem var(--container-pad) 2rem;
+}
+.footer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 2.5rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid #3A3A3A;
+}
+.footer__top-logo {
+  height: 68px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+.footer__top-nav {
+  display: flex;
+  gap: 2rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.footer__top-nav a { transition: opacity var(--transition); }
+.footer__top-nav a:hover { opacity: 0.6; }
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid #3A3A3A;
+}
+.footer__logo-img {
+  height: 96px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  /* The PNG has ~23% transparent padding above the actual mark, so the box
+     top alone doesn't line up with the column headings' visible ink — pull
+     it up to match. */
+  margin-top: -21px;
+  margin-bottom: 0.75rem;
+}
+.footer__tagline {
+  color: #B8B8B8;
+  font-size: 0.9rem;
+  max-width: 260px;
+}
+.footer__col h4 {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1.1rem;
+  color: #B8B8B8;
+}
+.footer__col ul { display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.9rem; }
+.footer__col a { transition: opacity var(--transition); }
+.footer__col a:hover { opacity: 0.6; }
+.footer__socials-desc {
+  color: #B8B8B8;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  max-width: 220px;
+  margin-bottom: 1rem;
+}
+.footer__socials { display: flex; gap: 0.75rem; }
+.footer__socials a {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  transition: border-color var(--transition), background var(--transition), color var(--transition);
+}
+.footer__socials a:hover {
+  background: var(--color-white);
+  color: var(--color-dark);
+  border-color: var(--color-white);
+}
+.footer__bottom {
+  padding-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8rem;
+  color: #8A8A8A;
+}
+.footer__credit {
+  color: var(--color-white);
+  font-weight: 600;
+  transition: opacity var(--transition);
+}
+.footer__credit:hover {
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .team__grid { grid-template-columns: repeat(2, 1fr); }
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .intro__features { grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }
+  .property-card { flex: 0 0 clamp(203px, 45vw, 365px); }
+
+  /* Bento -> simpler 2-col stack: hero full-width on top, the 3 cards below. */
+  .featured__grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
+  .featured-card--hero { grid-column: 1 / 3; grid-row: auto; aspect-ratio: 16/9; }
+  .featured-card:not(.featured-card--hero):not(.featured-card--wide) { grid-row: auto; }
+  .featured-card--wide { grid-column: 1 / 3; grid-row: auto; }
+}
+
+@media (max-width: 768px) {
+  .navbar__burger { display: flex; }
+  .navbar__socials { display: none; }
+  .navbar__links {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    background: var(--color-gray-light);
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    backdrop-filter: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    font-size: 1.25rem;
+    transform: translateX(100%);
+    transition: transform var(--transition);
+    color: var(--color-dark);
+    z-index: 15;
+  }
+  .navbar__links.is-open { transform: translateX(0); }
+
+  .intro__features { grid-template-columns: 1fr; gap: 2.5rem; }
+
+  /* Bento -> plain single-column stack; hero reads as a normal card again. */
+  .featured__grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .featured-card--hero { grid-column: 1; grid-row: auto; aspect-ratio: auto; }
+  .featured-card--hero .featured-card__media { aspect-ratio: 16/10; height: auto; }
+  .featured-card--hero .featured-card__overlay {
+    position: static;
+    background: none;
+    color: var(--color-dark);
+    padding: 1.75rem;
+  }
+  .featured-card--hero .featured-card__overlay .featured-card__address { color: var(--color-gray-medium); }
+  .featured-card--hero .featured-card__overlay .featured-card__price { color: var(--color-dark); }
+  .featured-card--hero .featured-card__overlay .btn--light { background: var(--color-dark); color: var(--color-white); border-color: var(--color-dark); }
+  .featured-card--hero .featured-card__overlay .btn--light:hover { background: var(--color-white); color: var(--color-dark); }
+  .featured-card--wide { grid-column: 1; grid-row: auto; flex-direction: column; }
+  .featured-card--wide .featured-card__media { width: 100%; aspect-ratio: 16/10; }
+  .faq { grid-template-columns: 1fr; gap: 2.5rem; }
+
+  .cta-panel { grid-template-columns: 1fr; padding: 2.5rem; gap: 2.5rem; }
+  .cta-panel__subscribe { flex-direction: column; align-items: stretch; }
+  .footer__top { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  .footer__top-nav { flex-wrap: wrap; gap: 1rem 1.5rem; }
+
+  .carousel-section__head { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .carousel-section__desc { text-align: left; max-width: none; }
+  .property-card { opacity: 0.4; transform: scale(0.85); }
+
+  /* Testimonial card can't float over the photo on a narrow screen without
+     covering it entirely — stack it below instead. */
+  .testimonials__head { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .testimonials__desc { text-align: left; max-width: none; }
+  .testimonial-showcase__img { aspect-ratio: 4/3; }
+  .testimonial-card {
+    position: static;
+    width: 100%;
+    margin-top: 1.5rem;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Hero: keep the overlay approach, but scale/reflow for smaller screens
+     and darken the photo more so overlaid text stays legible. */
+  .hero { min-height: 600px; }
+  .hero__bg::after {
+    background:
+      linear-gradient(to bottom, rgba(30,30,30,0.65) 0%, rgba(30,30,30,0.25) 20%, rgba(30,30,30,0.3) 55%, rgba(30,30,30,0.75) 100%);
+  }
+  .hero__intro { max-width: 220px; }
+  .hero__badge { padding: 0.6rem 0.9rem; border-radius: 16px; }
+  .hero__badge-num { font-size: 1.15rem; }
+  .hero__badge--1 { top: auto; bottom: 8.5rem; left: var(--container-pad); }
+  .hero__badge--2 { top: auto; bottom: 8.5rem; right: var(--container-pad); }
+  .hero__badge--3 { display: none; }
+  .hero__corner-text { display: none; }
+}
+
+@media (max-width: 480px) {
+  .navbar__logo-img { height: 64px; }
+  .hero__intro { max-width: 180px; }
+  /* Fallback: let the wordmark wrap to two lines if one line no longer fits legibly */
+  .hero__wordmark { white-space: normal; line-height: 0.95; }
+  .hero__badge { padding: 0.5rem 0.75rem; }
+  .hero__badge-label { font-size: 0.62rem; }
+  .team__grid { grid-template-columns: 1fr; }
+  .property-card { flex: 0 0 60vw; opacity: 0.3; transform: scale(0.85); }
+  .carousel-nav__btn { width: 34px; height: 34px; font-size: 0.8rem; }
+  .carousel-dot { width: 5px; height: 5px; }
+  .carousel-dot.is-active { width: 16px; }
+  .footer__grid { grid-template-columns: 1fr; gap: 2rem; }
+}

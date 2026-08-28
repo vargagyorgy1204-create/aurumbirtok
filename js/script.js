@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Aurum Birtok Ingatlan — vanilla JS
+   Hamburger menu, scroll-reveal, FAQ accordion, property carousel.
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ---------- Hamburger menu ---------- */
+  const burgerBtn = document.getElementById('burgerBtn');
+  const navLinks = document.getElementById('navLinks');
+
+  if (burgerBtn && navLinks) {
+    burgerBtn.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('is-open');
+      burgerBtn.classList.toggle('is-active', isOpen);
+      burgerBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('is-open');
+        burgerBtn.classList.remove('is-active');
+        burgerBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* ---------- Scroll reveal (IntersectionObserver) ---------- */
+  const revealEls = document.querySelectorAll('.reveal');
+
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+  } else {
+    // Fallback: no IntersectionObserver support
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  /* ---------- FAQ accordion ---------- */
+  const accordionItems = document.querySelectorAll('.accordion-item');
+
+  accordionItems.forEach(item => {
+    const question = item.querySelector('.accordion-item__question');
+    const answer = item.querySelector('.accordion-item__answer');
+
+    question.addEventListener('click', () => {
+      const isOpen = item.classList.contains('is-open');
+
+      // Close every other open item (one open at a time)
+      accordionItems.forEach(other => {
+        if (other !== item) {
+          other.classList.remove('is-open');
+          other.querySelector('.accordion-item__answer').style.maxHeight = null;
+        }
+      });
+
+      if (isOpen) {
+        item.classList.remove('is-open');
+        answer.style.maxHeight = null;
+      } else {
+        item.classList.add('is-open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* ---------- Property carousel (center-mode "peek" carousel, loops) ---------- */
+  const viewport = document.querySelector('.carousel-viewport');
+  const track = document.getElementById('carouselTrack');
+  const prevBtn = document.getElementById('carPrev');
+  const nextBtn = document.getElementById('carNext');
+  const dotsWrap = document.getElementById('carouselDots');
+
+  if (viewport && track && prevBtn && nextBtn && dotsWrap) {
+    const realCards = Array.from(track.querySelectorAll('.property-card'));
+    const total = realCards.length;
+
+    // Loop trick: clone the last card and prepend it, clone the first card and
+    // append it. That way there's always a real-looking neighbor to slide onto
+    // at both ends — going prev from card 0 or next from the last card lands on
+    // a clone, and we silently snap back to the matching real card right after
+    // (same picture, so the jump is invisible), instead of ever running out of
+    // cards or stopping at the edges.
+    const headClone = realCards[total - 1].cloneNode(true);
+    const tailClone = realCards[0].cloneNode(true);
+    headClone.setAttribute('aria-hidden', 'true');
+    tailClone.setAttribute('aria-hidden', 'true');
+    track.insertBefore(headClone, realCards[0]);
+    track.appendChild(tailClone);
+
+    const cards = Array.from(track.querySelectorAll('.property-card'));
+    // Slot 0 = headClone, slots 1..total = the real cards, slot total+1 = tailClone.
+    let currentSlot = 1;
+    let isAnimating = false;
+    let isFirstUpdate = true;
+
+    // One dot per REAL card (not per slot/clone).
+    for (let i = 0; i < total; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'carousel-dot';
+      dot.setAttribute('aria-label', `Ugrás a(z) ${i + 1}. ingatlanra`);
+      dot.addEventListener('click', () => stepTo(i + 1));
+      dotsWrap.appendChild(dot);
+    }
+    const dots = Array.from(dotsWrap.children);
+
+    function applyTransform(instant) {
+      // Live measurement (offsetLeft/offsetWidth) instead of guessed viewport-unit
+      // constants — stays accurate at any window size, incl. resizes mid-session.
+      const activeCard = cards[currentSlot];
+      const cardCenter = activeCard.offsetLeft + activeCard.offsetWidth / 2;
+      const viewportCenter = viewport.offsetWidth / 2;
+      const offset = `translateX(${viewportCenter - cardCenter}px)`;
+
+      if (instant) {
+        // Disabling the transition avoids both the "stuck on first paint" bug
+        // and a visible flash when we snap back from a clone to its real card.
+        track.style.transition = 'none';
+        track.style.transform = offset;
+        void track.offsetWidth;
+        track.style.transition = '';
+      } else {
+        track.style.transform = offset;
+      }
+    }
+
+    function render() {
+      cards.forEach((card, i) => card.classList.toggle('is-active', i === currentSlot));
+      const logicalIndex = ((currentSlot - 1) % total + total) % total;
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === logicalIndex));
+    }
+
+    function update() {
+      applyTransform(isFirstUpdate);
+      isFirstUpdate = false;
+      render();
+    }
+
+    function stepTo(slot) {
+      if (isAnimating) return;
+      currentSlot = slot;
+      update();
+
+      // Lock input for the transition's duration either way — this also stops
+      // rapid double-clicks from racing the clone-to-real snap-back below.
+      isAnimating = true;
+      setTimeout(() => {
+        if (currentSlot === 0) {
+          currentSlot = total; // headClone -> real last card
+          applyTransform(true);
+          render();
+        } else if (currentSlot === cards.length - 1) {
+          currentSlot = 1; // tailClone -> real first card
+          applyTransform(true);
+          render();
+        }
+        isAnimating = false;
+      }, 520);
+    }
+
+    prevBtn.addEventListener('click', () => stepTo(currentSlot - 1));
+    nextBtn.addEventListener('click', () => stepTo(currentSlot + 1));
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => applyTransform(true), 150);
+    });
+
+    update();
+  }
+
+  /* ---------- Testimonial showcase (photo + card change together) ---------- */
+  const testimonials = [
+    {
+      image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1400&q=80',
+      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80',
+      name: 'Horváth Katalin',
+      role: 'Vásárló ügyfél',
+      property: 'Megvásárolt ingatlan: Panorámás villa a Rózsadombon',
+      quote: '„Az Aurum Birtok csapata rendkívül profin, mégis emberi hozzáállással segített megtalálni álmaink otthonát. Minden lépésnél számíthattunk rájuk.”',
+      score: '4.9'
+    },
+    {
+      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80',
+      name: 'Balogh Gábor',
+      role: 'Eladó ügyfél',
+      property: 'Eladott ingatlan: Tóparti design villa',
+      quote: '„Ingatlanunk értékesítése gördülékenyen és a vártnál magasabb áron zárult. Köszönjük a szakértő tanácsadást és a diszkrét ügyintézést!”',
+      score: '5.0'
+    },
+    {
+      image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=80',
+      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80',
+      name: 'Farkas Nóra',
+      role: 'Befektető ügyfél',
+      property: 'Befektetés: Duna-parti penthouse magánmedencével',
+      quote: '„Kifogástalan kommunikáció, mély piaci ismeret és valódi figyelem az ügyfél igényeire. Csak ajánlani tudom mindenkinek.”',
+      score: '4.8'
+    },
+    {
+      image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=80',
+      avatar: 'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&w=100&q=80',
+      name: 'Kovács Bence',
+      role: 'Első lakásvásárló',
+      property: 'Megvásárolt ingatlan: Letisztult családi otthon a hegyoldalban',
+      quote: '„Elsőlakás-vásárlóként sok kérdésem volt, de az Aurum Birtok csapata minden lépésnél türelmesen elmagyarázott mindent. Ma már otthon érzem magam a saját falaim között.”',
+      score: '4.9'
+    }
+  ];
+
+  const testImg = document.getElementById('testimonialImg');
+  const testCard = document.getElementById('testimonialCard');
+  const testAvatar = document.getElementById('testimonialAvatar');
+  const testName = document.getElementById('testimonialName');
+  const testRole = document.getElementById('testimonialRole');
+  const testProperty = document.getElementById('testimonialProperty');
+  const testQuote = document.getElementById('testimonialQuote');
+  const testScore = document.getElementById('testimonialScore');
+  const testDotsWrap = document.getElementById('testimonialDots');
+  const testPrev = document.getElementById('testPrev');
+  const testNext = document.getElementById('testNext');
+
+  if (testImg && testCard && testPrev && testNext && testDotsWrap) {
+    let testIndex = 0;
+
+    // One dot per testimonial — same active-dash pattern as the Ingatlanok carousel.
+    for (let i = 0; i < testimonials.length; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'testimonial-dot';
+      dot.setAttribute('aria-label', `Ugrás a(z) ${i + 1}. véleményre`);
+      dot.addEventListener('click', () => goToTestimonial(i));
+      testDotsWrap.appendChild(dot);
+    }
+    const testDots = Array.from(testDotsWrap.children);
+
+    function fillTestimonial(i) {
+      const t = testimonials[i];
+      testImg.src = t.image;
+      testImg.alt = `${t.property} — ${t.name} véleménye`;
+      testAvatar.src = t.avatar;
+      testAvatar.alt = `${t.name} portréja`;
+      testName.textContent = t.name;
+      testRole.textContent = t.role;
+      testProperty.textContent = t.property;
+      testQuote.textContent = t.quote;
+      testScore.textContent = t.score;
+      testDots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === i));
+    }
+
+    function goToTestimonial(index) {
+      const total = testimonials.length;
+      testIndex = (index + total) % total;
+      // Instant swap — the photo and the card content always update together
+      // in one go, so the image never shows while the text is a different review.
+      fillTestimonial(testIndex);
+    }
+
+    testPrev.addEventListener('click', () => goToTestimonial(testIndex - 1));
+    testNext.addEventListener('click', () => goToTestimonial(testIndex + 1));
+
+    fillTestimonial(testIndex);
+  }
+
+});
