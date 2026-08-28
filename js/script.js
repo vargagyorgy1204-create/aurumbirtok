@@ -49,9 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Same ease-out-expo feel as --ease-cinematic, expressed as a JS tween.
-  function easeOutExpo(t) {
-    return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+  // Strong ease-out-quart: starts fast, decelerates hard into the landing —
+  // more dramatic than the previous expo curve, so the last few numbers
+  // visibly "settle" instead of ticking past at a steady clip.
+  function easeOutQuart(t) {
+    return 1 - Math.pow(1 - t, 4);
   }
 
   function runCountUp(el) {
@@ -64,16 +66,73 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const duration = 1200;
+    const duration = 2000; // slow, deliberate — was 1200ms
     const start = performance.now();
 
     function tick(now) {
       const t = Math.min((now - start) / duration, 1);
-      const value = Math.round(data.target * easeOutExpo(t));
+      const value = Math.round(data.target * easeOutQuart(t));
       el.textContent = value + data.suffix;
       if (t < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+  }
+
+  /* ---------- Signature heading reveal: word-by-word mask wipe ----------
+     Wraps every word of every .reveal--heading element in
+     <span class="word-mask"><span class="word">word</span></span> — the
+     outer span clips (overflow:hidden), the inner one is what CSS actually
+     animates (translateY(110%) -> 0) once the heading's .is-visible class
+     lands, via the *same* reveal observer below (the heading keeps its
+     plain .reveal/.reveal--heading classes; only the CSS effect differs).
+     Skipped entirely under reduced motion, so screen readers only ever see
+     the plain, unfragmented heading text — never fall through to the JS
+     word-wrap that would fragment it into <span>s for no visual gain. */
+  function wrapHeadingWords() {
+    const WORD_STEP = 50; // ms between each word — reads like a left-to-right unveil
+
+    document.querySelectorAll('.reveal--heading').forEach(heading => {
+      // The heading's own section-level --delay (e.g. "200ms", set inline in
+      // HTML) still applies — it becomes the starting point each word's own
+      // stagger counts up from, so headings still land in the same
+      // section-wide sequence as before.
+      const baseDelay = parseFloat(heading.style.getPropertyValue('--delay')) || 0;
+
+      const frag = document.createDocumentFragment();
+      let wordIndex = 0;
+
+      Array.from(heading.childNodes).forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          // Split on whitespace but keep the separators, so normal breakable
+          // spaces remain between word-masks (preserves natural reflow).
+          node.textContent.split(/(\s+)/).forEach(part => {
+            if (part === '') return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+              return;
+            }
+            const mask = document.createElement('span');
+            mask.className = 'word-mask';
+            const word = document.createElement('span');
+            word.className = 'word';
+            word.textContent = part;
+            word.style.transitionDelay = (baseDelay + wordIndex * WORD_STEP) + 'ms';
+            wordIndex++;
+            mask.appendChild(word);
+            frag.appendChild(mask);
+          });
+        } else {
+          // <br> (manual line breaks) or anything else — keep as-is.
+          frag.appendChild(node.cloneNode(true));
+        }
+      });
+
+      heading.replaceChildren(frag);
+    });
+  }
+
+  if (!prefersReducedMotion) {
+    wrapHeadingWords();
   }
 
   /* ---------- Scroll reveal (IntersectionObserver) ---------- */
@@ -89,7 +148,11 @@ document.addEventListener('DOMContentLoaded', () => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+      // Triggers slightly before an element is fully in view (10% of the
+      // viewport's height early) — gives the staggered sequence inside it
+      // room to actually play out as the section scrolls into frame, rather
+      // than everything firing at once right as it crosses the threshold.
+    }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
 
     revealEls.forEach(el => revealObserver.observe(el));
   } else {
@@ -182,6 +245,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const tailClone = realCards[0].cloneNode(true);
     headClone.setAttribute('aria-hidden', 'true');
     tailClone.setAttribute('aria-hidden', 'true');
+    // Clones are inserted after the main reveal observer has already taken
+    // its one-time snapshot of `.reveal` elements (see below), so they'd
+    // never get observed and their image's clip-path curtain would stay
+    // permanently shut. They're decorative loop-illusion duplicates anyway
+    // (same photo as the real card), so just force them straight to their
+    // settled, fully-revealed state instead.
+    [headClone, tailClone].forEach(clone => {
+      clone.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+    });
     track.insertBefore(headClone, realCards[0]);
     track.appendChild(tailClone);
 

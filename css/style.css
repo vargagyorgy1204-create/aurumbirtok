@@ -22,11 +22,18 @@
 
   /* Shared cinematic motion system — every scroll-reveal, carousel slide and
      accordion toggle on the site draws from this one easing/duration family
-     so the whole page reads as one deliberate motion language. */
+     so the whole page reads as one deliberate motion language. Durations sit
+     in a deliberately slow 900-1400ms family (was 600-900ms) so each entrance
+     reads as an intentional beat, not a blur. */
   --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-entrance: 800ms;
-  --dur-entrance-lg: 900ms;
-  --stagger-step: 100ms;
+  /* Physics-based overshoot, for entrances/hovers that should feel alive
+     (card transforms, button micro-interactions) rather than merely eased.
+     Transform only — never opacity (an overshooting opacity value briefly
+     over/undershoots 0-1, which flickers). */
+  --ease-spring: linear(0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%, 1.527 7.7%, 1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%, 1.458 10.9%, 0.937 14.3%, 0.784 15.5%, 0.693 16.6%, 0.67 17.1%, 0.657 17.7%, 0.671 18.7%, 0.729 19.8%, 1.042 23.3%, 1.13 24.5%, 1.182 25.6%, 1.201 26.7%, 1.192 27.7%, 1.156 28.8%, 0.977 32.2%, 0.925 33.4%, 0.894 34.5%, 0.882 35.6%, 0.887 36.6%, 0.907 37.7%, 1.045 42.4%, 1.069 44.5%, 1.059 46.3%, 0.979 50.9%, 0.96 53.4%, 0.966 55.3%, 1.013 59.9%, 1.024 62.3%, 0.986 71.2%, 1.008 79.9%, 0.995 88.9%, 1);
+  --dur-entrance: 950ms;
+  --dur-entrance-lg: 1300ms;
+  --stagger-step: 160ms;
 }
 
 /* ---------- Reset ---------- */
@@ -110,11 +117,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* ---------- Scroll reveal — one cinematic system, varied by content type ----------
-   Every variant only ever animates opacity/transform (never layout properties),
-   shares the same easing curve and sits in the same 600-900ms duration family,
-   and is applied once (JS unobserves after the first trigger). Content-type
-   modifiers control the *starting* transform; .is-visible always resolves to
-   the same settled state (opacity:1, transform:none). */
+   Every variant only ever animates opacity/transform/clip-path (never layout
+   properties), draws from the shared easing curve(s) and sits in a slow
+   900-1400ms duration family, and is applied once (JS unobserves after the
+   first trigger). Content-type modifiers control the *starting* transform;
+   .is-visible always resolves to the same settled state. */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -130,37 +137,83 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* Eyebrow / section labels — small upward slide. */
 .reveal--label { transform: translateY(14px); }
 
-/* Headings — larger upward slide + a subtle scale-up. */
+/* Headings — signature word-by-word mask wipe (see .word-mask/.word below),
+   built by JS at load. The heading element itself never fades/moves — only
+   its per-word masks do — so no opacity animation competes with the wipe. */
 .reveal--heading {
-  transform: translateY(22px) scale(0.98);
-  transition-duration: var(--dur-entrance-lg);
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.word {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 700ms var(--ease-cinematic);
+}
+.reveal--heading.is-visible .word {
+  transform: translateY(0);
 }
 
 /* Body paragraphs — fade only, no motion. */
 .reveal--text { transform: none; }
 
 /* Cards (team / property / feature / testimonial / featured / CTA) — upward
-   slide + scale-in, staggered per sibling via the --delay custom property. */
-.reveal--card { transform: translateY(28px) scale(0.96); }
+   slide + scale-in with a physics overshoot on the transform (opacity stays
+   on the calmer cinematic curve so it never flickers), staggered per sibling
+   via the --delay custom property. */
+.reveal--card {
+  transform: translateY(28px) scale(0.96);
+  transition: opacity 1000ms var(--ease-cinematic) var(--delay, 0ms),
+              transform 900ms var(--ease-spring) var(--delay, 0ms);
+}
 
-/* Images — a gentle "unveiling": slightly zoomed in, settles to natural
-   scale as it fades in. Apply to a non-hover-animated wrapper (the media
-   container), never directly to an <img> that already carries its own hover
-   zoom transition, so the two transforms never fight over one property. */
-.reveal--image { transform: scale(1.08); }
+/* Images — signature clip-path curtain wipe: fully hidden behind a clip from
+   the right, opens to reveal; the <img> inside (or its .media-zoom hover
+   wrapper — see component sections below) starts zoomed in and settles to
+   its natural scale over the same beat, for a gentle "unveiling" feel. The
+   wrapper itself never fades (opacity stays 1) — the clip-path *is* the
+   reveal — and its own transform is left alone so it never fights the
+   nested <img>'s independent entrance/hover transforms. */
+.reveal--image {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 1150ms var(--ease-cinematic) var(--delay, 0ms);
+}
+.reveal--image.is-visible {
+  clip-path: inset(0 0 0 0%);
+}
+.reveal--image img {
+  transform: scale(1.15);
+  transition: transform 1150ms var(--ease-cinematic) var(--delay, 0ms);
+}
+.reveal--image.is-visible img {
+  transform: scale(1);
+}
 
 /* Buttons / CTAs — small upward slide, meant to arrive slightly after the
    text around them via a later --delay. */
 .reveal--btn { transform: translateY(14px); }
 
 /* Reduced motion: show everything immediately, at full opacity, with no
-   transform/transition — nothing should ever stay invisible for this
-   preference, and no motion (including parallax/carousels/accordion) plays. */
+   transform/transition/clip-path — nothing should ever stay invisible for
+   this preference, and no motion (including parallax/carousels/accordion/
+   word-mask/spring) plays. The word-wrapping JS also checks this and skips
+   itself entirely, so screen readers never see fragmented word spans. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal {
+  .reveal,
+  .reveal--image,
+  .reveal--image img,
+  .word {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
   .hero__bg-img { transform: none !important; }
@@ -170,6 +223,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .testimonial-card,
   .accordion-item__answer {
     transition-duration: 0.01ms !important;
+  }
+  /* Hover-triggered springs (arrow-circle bounce) — keep the hover state
+     itself (still rotates/shifts on hover) but drop the animated spring
+     interpolation to an instant snap. */
+  .hero__cta-icon,
+  .cta-panel__card-icon,
+  .media-zoom {
+    transition: none !important;
   }
 }
 
@@ -470,7 +531,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: 50%;
   background: var(--color-dark);
   color: var(--color-white);
-  transition: transform var(--transition);
+  /* Signature spring bounce on hover — the arrow circle overshoots its
+     45deg turn slightly before settling, instead of a flat, mechanical ease. */
+  transition: transform 550ms var(--ease-spring);
 }
 .hero__cta:hover .hero__cta-icon { transform: rotate(45deg); }
 
@@ -549,17 +612,27 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   aspect-ratio: 3/4;
   margin-bottom: 1.1rem;
 }
+/* This wrapper also carries .reveal.reveal--image (clip-path curtain wipe,
+   see the shared reveal system) — the entrance zoom lives on the <img>
+   itself below, and hover-zoom lives on the separate .media-zoom wrapper
+   around it, so the two transforms never fight over one element's timing. */
 .team-card__photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   filter: grayscale(100%);
-  transition: filter var(--transition), transform var(--transition);
+  transform: scale(1.15);
+  transition: filter var(--transition), transform 1150ms var(--ease-cinematic) var(--delay, 0ms);
 }
-.team-card:hover .team-card__photo img {
-  filter: grayscale(0%);
-  transform: scale(1.04);
+.team-card__photo.is-visible img { transform: scale(1); }
+.team-card:hover .team-card__photo img { filter: grayscale(0%); }
+
+.media-zoom {
+  width: 100%;
+  height: 100%;
+  transition: transform var(--transition);
 }
+.team-card:hover .media-zoom { transform: scale(1.04); }
 .team-card h3 {
   font-family: var(--font-serif);
   font-size: 1.15rem;
@@ -643,6 +716,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   opacity: 1;
   transform: scale(1);
 }
+/* Also carries .reveal.reveal--image (clip-path curtain wipe) — safe to
+   animate independently of the parent .property-card's own peek-carousel
+   scale/opacity (a different element, so the two transform systems never
+   collide). Entrance zoom lives on the <img>; hover-zoom lives on the
+   separate .media-zoom wrapper, same split as the team/featured cards. */
 .property-card__media {
   position: relative;
   border-radius: var(--radius-lg);
@@ -654,9 +732,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition);
 }
-.property-card:hover .property-card__media img { transform: scale(1.05); }
+.property-card:hover .media-zoom { transform: scale(1.05); }
 .property-card__badge {
   position: absolute;
   top: 0.9rem;
@@ -812,6 +889,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
+/* Also carries .reveal.reveal--image (clip-path curtain wipe) — see the
+   team-card__photo comment above for why entrance-zoom (<img>) and
+   hover-zoom (.media-zoom) are split across two elements. */
 .featured-card__media {
   aspect-ratio: 16/10;
   overflow: hidden;
@@ -820,9 +900,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition);
 }
-.featured-card:hover .featured-card__media img { transform: scale(1.05); }
+.featured-card:hover .media-zoom { transform: scale(1.05); }
 .featured-card__body {
   padding: 1.75rem;
 }
@@ -1264,7 +1343,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   top: 1.5rem;
   right: 1.75rem;
   color: var(--color-gray-medium);
-  transition: transform var(--transition), color var(--transition);
+  /* Spring on the transform only — color keeps the flat site-wide transition
+     so it can't overshoot into an invalid color value. */
+  transition: transform 450ms var(--ease-spring), color var(--transition);
 }
 .cta-panel__card:hover .cta-panel__card-icon {
   transform: translate(2px, -2px);
