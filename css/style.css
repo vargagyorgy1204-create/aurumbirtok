@@ -722,6 +722,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   text-align: right;
 }
 
+/* Header cascade — fades in once, the first time the section scrolls into
+   view (script.js adds .is-in to .carousel-section via a small, scoped
+   IntersectionObserver). The peek-carousel's own opacity/transform on each
+   .property-card is untouched — this only ever targets the header text. */
+.carousel-section__head .eyebrow,
+.carousel-section__head .section-title,
+.carousel-section__desc {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 900ms ease-out, transform 900ms ease-out;
+}
+.carousel-section.is-in .carousel-section__head .eyebrow { opacity: 1; transform: none; }
+.carousel-section.is-in .carousel-section__head .section-title { opacity: 1; transform: none; transition-delay: 0.15s; }
+.carousel-section.is-in .carousel-section__desc { opacity: 1; transform: none; transition-delay: 0.3s; }
+
 .carousel-viewport {
   position: relative;
   overflow: hidden;
@@ -876,6 +891,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .carousel-dot.is-active {
   width: 20px;
   background: var(--color-dark);
+}
+
+/* Placed AFTER the unconditional header-cascade rules above — same
+   cascade-order fix applied to hero/Csapatunk: @media doesn't add
+   specificity, so declaring this earlier would lose to the later
+   unconditional rules even when the condition matches. */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-section__head .eyebrow,
+  .carousel-section__head .section-title,
+  .carousel-section__desc {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ==========================================================================

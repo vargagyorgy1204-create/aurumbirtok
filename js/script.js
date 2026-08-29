@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dot = document.createElement('button');
       dot.className = 'carousel-dot';
       dot.setAttribute('aria-label', `Ugrás a(z) ${i + 1}. ingatlanra`);
-      dot.addEventListener('click', () => stepTo(i + 1));
+      dot.addEventListener('click', () => { cancelAutoplay(); stepTo(i + 1); });
       dotsWrap.appendChild(dot);
     }
     const dots = Array.from(dotsWrap.children);
@@ -226,8 +226,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 520);
     }
 
-    prevBtn.addEventListener('click', () => stepTo(currentSlot - 1));
-    nextBtn.addEventListener('click', () => stepTo(currentSlot + 1));
+    prevBtn.addEventListener('click', () => { cancelAutoplay(); stepTo(currentSlot - 1); });
+    nextBtn.addEventListener('click', () => { cancelAutoplay(); stepTo(currentSlot + 1); });
+    viewport.addEventListener('mouseenter', cancelAutoplay);
 
     let resizeTimer;
     window.addEventListener('resize', () => {
@@ -236,6 +237,48 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     update();
+
+    /* ---------- Living showcase: auto-advance a couple of cards, once ----------
+       The first time the section scrolls into view, steps through 2 more
+       cards (3.5s apart) via the existing stepTo() above, then stops and
+       hands control back to the user. Any manual interaction (arrows, a
+       dot, or just hovering the carousel) cancels whatever's still
+       pending — see cancelAutoplay() calls above. */
+    let autoplayTimer = null;
+    let autoplayStepsLeft = 2;
+
+    function cancelAutoplay() {
+      if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = null; }
+      autoplayStepsLeft = 0;
+    }
+    function scheduleAutoplayStep() {
+      if (autoplayStepsLeft <= 0) return;
+      autoplayTimer = setTimeout(() => {
+        autoplayTimer = null;
+        if (autoplayStepsLeft <= 0) return;
+        autoplayStepsLeft--;
+        stepTo(currentSlot + 1);
+        scheduleAutoplayStep();
+      }, 3500);
+    }
+
+    const carouselSection = document.querySelector('.carousel-section');
+    const prefersReducedMotionCarousel = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (carouselSection && 'IntersectionObserver' in window) {
+      const carouselSectionObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            if (!prefersReducedMotionCarousel) scheduleAutoplayStep();
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      carouselSectionObserver.observe(carouselSection);
+    } else if (carouselSection) {
+      carouselSection.classList.add('is-in');
+    }
   }
 
   /* ---------- Testimonial showcase (photo + card change together) ---------- */
