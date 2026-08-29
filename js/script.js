@@ -238,14 +238,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     update();
 
-    /* ---------- Living showcase: auto-advance a couple of cards, once ----------
-       The first time the section scrolls into view, steps through 2 more
+    /* ---------- Living showcase: auto-advance a few cards, once ----------
+       The first time the section scrolls into view, steps through 5 more
        cards (3.5s apart) via the existing stepTo() above, then stops and
        hands control back to the user. Any manual interaction (arrows, a
        dot, or just hovering the carousel) cancels whatever's still
        pending — see cancelAutoplay() calls above. */
     let autoplayTimer = null;
-    let autoplayStepsLeft = 2;
+    let autoplayStepsLeft = 5;
 
     function cancelAutoplay() {
       if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = null; }

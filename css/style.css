@@ -731,11 +731,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .carousel-section__desc {
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 900ms ease-out, transform 900ms ease-out;
+  transition: opacity 1800ms ease-out, transform 1800ms ease-out;
 }
 .carousel-section.is-in .carousel-section__head .eyebrow { opacity: 1; transform: none; }
-.carousel-section.is-in .carousel-section__head .section-title { opacity: 1; transform: none; transition-delay: 0.15s; }
-.carousel-section.is-in .carousel-section__desc { opacity: 1; transform: none; transition-delay: 0.3s; }
+.carousel-section.is-in .carousel-section__head .section-title { opacity: 1; transform: none; transition-delay: 0.3s; }
+.carousel-section.is-in .carousel-section__desc { opacity: 1; transform: none; transition-delay: 0.6s; }
 
 .carousel-viewport {
   position: relative;
@@ -777,23 +777,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   transition: transform var(--transition);
 }
 .property-card:hover .property-card__media img { transform: scale(1.05); }
-.property-card__badge {
-  position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.5);
-  border-radius: 999px;
-  padding: 0.4rem 0.8rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--color-dark);
-}
 .property-card__row {
   display: flex;
   justify-content: space-between;
@@ -854,20 +837,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 41px;
   height: 41px;
   border-radius: 50%;
-  border: none;
-  background: var(--color-dark);
-  color: var(--color-white);
+  border: 1.5px solid var(--color-dark);
+  background: var(--color-white);
+  color: var(--color-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--transition), opacity var(--transition);
+  transition: background var(--transition), color var(--transition), opacity var(--transition);
 }
 .carousel-nav__btn svg {
   width: 15px;
   height: 15px;
 }
 .carousel-nav__btn:hover {
-  background: #000;
+  background: var(--color-dark);
+  color: var(--color-white);
 }
 .carousel-nav__btn:disabled {
   opacity: 0.3;
