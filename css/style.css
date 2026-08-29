@@ -181,6 +181,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Slow, continuous Ken Burns breathing — a cinematic ambient loop, not a
+     one-off entrance, so it keeps going for as long as the hero is on screen. */
+  transform-origin: 50% 45%;
+  animation: heroKenBurns 30s ease-in-out infinite alternate;
+}
+@keyframes heroKenBurns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.08); }
 }
 /* Darkening gradients for legibility: top (nav), center (wordmark), bottom (badges/CTA/micro-text).
    Sits between the photo (z-index 0) and the content layer (z-index 1). */
@@ -211,6 +219,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   justify-content: space-between;
   padding: 0 0 0.15rem;
   position: relative;
+  /* One-shot cascade-in entrance, timed to land right as the preloader
+     lifts (see js/script.js's MIN_MS) — pure CSS, no scroll/observer
+     dependency. fill-mode:forwards keeps the settled state permanently. */
+  opacity: 0;
+  animation: heroFadeSlideDown 900ms ease-out 2.5s forwards;
+}
+@keyframes heroFadeSlideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 .navbar__logo {
   display: flex;
@@ -293,6 +310,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* Small eyebrow + subheading block, top-left over the photo */
 .hero__intro {
   max-width: 340px;
+  opacity: 0;
+  animation: heroFadeSlideUp 900ms ease-out 2.9s forwards;
+}
+@keyframes heroFadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 .hero__eyebrow {
   font-size: 0.7rem;
@@ -336,6 +359,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      intro text on some viewports. em scales the clearance with font-size. */
   margin: 0.5em 0 0.5em;
   pointer-events: none;
+  opacity: 0;
+  animation: heroWordmarkIn 1000ms ease-out 2.7s forwards;
+}
+@keyframes heroWordmarkIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: scale(1); }
 }
 
 /* Stat badges overlaid on the photo — "liquid glass" cards: strong frosted
@@ -410,9 +439,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* Badges along the right edge, so the left text column (eyebrow + tagline +
    subheading) keeps its full vertical space. "15+" sits beside "98%" at the
    same row instead of stacking above it. */
-.hero__badge--2 { top: 52%; right: var(--container-pad); }
+.hero__badge--2 {
+  top: 52%; right: var(--container-pad);
+  opacity: 0;
+  animation: heroFadeSlideUpLg 900ms ease-out 3.25s forwards;
+}
 .hero__badge--3 { top: 72%; right: var(--container-pad); }
-.hero__badge--1 { top: 72%; right: calc(var(--container-pad) + 192px); }
+.hero__badge--1 {
+  top: 72%; right: calc(var(--container-pad) + 192px);
+  opacity: 0;
+  animation: heroFadeSlideUpLg 900ms ease-out 3.1s forwards;
+}
+@keyframes heroFadeSlideUpLg {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* CTA button, overlaid near the bottom-center of the photo:
    pill label + separate circular icon bubble, like the reference. */
@@ -420,7 +461,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   position: absolute;
   left: 50%;
   bottom: 2.5rem;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   height: 48px;
@@ -431,6 +471,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 0.875rem;
   font-weight: 600;
   transition: background var(--transition), color var(--transition);
+  /* translateX(-50%) centers the button against `left:50%` — kept as the
+     first half of every keyframe step below so the entrance slide never
+     knocks the centering off. */
+  opacity: 0;
+  animation: heroCtaIn 900ms ease-out 3.4s forwards;
+}
+@keyframes heroCtaIn {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }
 .hero__cta:hover {
   background: rgba(255,255,255,0.9);
@@ -462,8 +511,48 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   max-width: 220px;
   line-height: 1.4;
 }
-.hero__corner-text--left { left: var(--container-pad); bottom: 2.5rem; max-width: none; white-space: nowrap; }
-.hero__corner-text--right { right: var(--container-pad); bottom: 2.5rem; text-align: right; }
+.hero__corner-text--left {
+  left: var(--container-pad); bottom: 2.5rem; max-width: none; white-space: nowrap;
+  opacity: 0;
+  animation: heroFade 900ms ease-out 3.5s forwards;
+}
+.hero__corner-text--right {
+  right: var(--container-pad); bottom: 2.5rem; text-align: right;
+  opacity: 0;
+  animation: heroFade 900ms ease-out 3.6s forwards;
+}
+@keyframes heroFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Placed AFTER every .hero__* rule above (not grouped into the earlier
+   preloader media query) — @media doesn't add specificity on its own, so a
+   reduced-motion override declared *before* the unconditional hero rules
+   would lose the cascade to them even when the media condition matches.
+   Source order after they're all defined is what makes this actually win. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__bg-img,
+  .navbar,
+  .hero__wordmark,
+  .hero__intro,
+  .hero__badge--1,
+  .hero__badge--2,
+  .hero__corner-text--left,
+  .hero__corner-text--right {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  /* .hero__cta keeps its own transform (not `none`) — the animation folds
+     its horizontal centering (translateX(-50%)) into the same keyframes as
+     the entrance slide, so restoring visibility here must preserve it too. */
+  .hero__cta {
+    animation: none;
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
 
 /* ==========================================================================
    INTRO
