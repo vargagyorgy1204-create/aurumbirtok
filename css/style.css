@@ -25,6 +25,9 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
+/* Set by the preloader's JS while it's on screen, so the page underneath
+   can't be scrolled during that brief pause. */
+html.preloader-active { overflow: hidden; }
 
 body {
   font-family: var(--font-sans);
@@ -99,6 +102,61 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .btn--light:hover {
   background: transparent;
   color: var(--color-white);
+}
+
+/* ==========================================================================
+   PRELOADER — brief branded pause before the page appears: the logo mark
+   breathes (scale + opacity pulse) on a dark overlay, with a thin expanding
+   ring for a quiet "alive" touch. Self-contained (own timing, no shared
+   easing vars) — independent of anything else on the page. JS (script.js)
+   removes it outright under prefers-reduced-motion, and this file's own
+   media query below is a no-JS/defense-in-depth backstop for that.
+   ========================================================================== */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-dark);
+  transition: opacity 0.6s ease;
+}
+.preloader.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.preloader__logo {
+  position: relative;
+  z-index: 1;
+  height: 84px;
+  width: auto;
+  /* Same recolor trick as the navbar/footer logo — the PNG is a dark mark
+     on transparent, flipped to white to read against the dark overlay. */
+  filter: brightness(0) invert(1);
+  animation: preloaderPulse 1.8s ease-in-out infinite;
+}
+.preloader__ring {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  animation: preloaderRing 1.8s ease-out infinite;
+}
+@keyframes preloaderPulse {
+  0%, 100% { transform: scale(0.94); opacity: 0.55; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes preloaderRing {
+  0% { transform: scale(0.6); opacity: 0.5; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader__logo,
+  .preloader__ring {
+    animation: none;
+  }
 }
 
 /* ==========================================================================
