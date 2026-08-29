@@ -129,7 +129,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .preloader__logo {
   position: relative;
   z-index: 1;
-  height: 84px;
+  height: 168px;
   width: auto;
   /* Same recolor trick as the navbar/footer logo — the PNG is a dark mark
      on transparent, flipped to white to read against the dark overlay. */
@@ -138,8 +138,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .preloader__ring {
   position: absolute;
-  width: 140px;
-  height: 140px;
+  width: 280px;
+  height: 280px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.22);
   animation: preloaderRing 1.8s ease-out infinite;

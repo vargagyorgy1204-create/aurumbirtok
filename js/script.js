@@ -23,8 +23,8 @@
 
   document.documentElement.classList.add('preloader-active');
 
-  const MIN_MS = 600;
-  const MAX_MS = 4500;
+  const MIN_MS = 2000;
+  const MAX_MS = 6000;
   const shownAt = performance.now();
   let hidden = false;
 
