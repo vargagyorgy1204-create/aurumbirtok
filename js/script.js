@@ -92,6 +92,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const WORD_STEP = 50; // ms between each word — reads like a left-to-right unveil
 
     document.querySelectorAll('.reveal--heading').forEach(heading => {
+      // Guard against ever wrapping the same heading twice — a second pass
+      // would nest <span class="word"> inside an already-wrapped word,
+      // corrupting both the layout and the animation. wrapHeadingWords()
+      // only runs once today, but this makes that a guarantee, not an
+      // assumption, if it's ever called again (e.g. from a future resize
+      // handler).
+      if (heading.dataset.split === 'true') return;
+      heading.dataset.split = 'true';
+
       // The heading's own section-level --delay (e.g. "200ms", set inline in
       // HTML) still applies — it becomes the starting point each word's own
       // stagger counts up from, so headings still land in the same
@@ -138,28 +147,52 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Scroll reveal (IntersectionObserver) ---------- */
   const revealEls = document.querySelectorAll('.reveal');
 
+  // Shared by the observer below and by the safety-net fallback further
+  // down, so "reveal this element" is defined in exactly one place.
+  function revealElement(el) {
+    if (el.classList.contains('is-visible')) return;
+    el.classList.add('is-visible');
+    const numEl = el.querySelector('.hero__badge-num');
+    if (numEl) runCountUp(numEl);
+  }
+
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
+        // isIntersecting only ever goes true -> (unobserved). Reveal is
+        // strictly one-way: nothing here ever removes is-visible, so once
+        // an element has revealed it can never flicker back out on a
+        // re-scroll, and unobserving immediately means it can't be
+        // re-evaluated (and re-transitioned) by a later layout shift either.
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          const numEl = entry.target.querySelector('.hero__badge-num');
-          if (numEl) runCountUp(numEl);
+          revealElement(entry.target);
           observer.unobserve(entry.target);
         }
       });
-      // Triggers slightly before an element is fully in view (10% of the
-      // viewport's height early) — gives the staggered sequence inside it
-      // room to actually play out as the section scrolls into frame, rather
-      // than everything firing at once right as it crosses the threshold.
-    }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+      // A plain, un-shifted root — triggers only once an element is
+      // actually inside the viewport. (Previously used a negative bottom
+      // rootMargin to let a section's internal stagger "get a head start"
+      // before it was fully in view; reverted for predictability while
+      // debugging a reveal that could get stuck — simple and correct beats
+      // clever and fragile.)
+    }, { threshold: 0.15, rootMargin: '0px 0px 0px 0px' });
 
     revealEls.forEach(el => revealObserver.observe(el));
   } else {
     // Fallback: no IntersectionObserver support
-    revealEls.forEach(el => el.classList.add('is-visible'));
-    countData.forEach((data, el) => runCountUp(el));
+    revealEls.forEach(revealElement);
   }
+
+  // Safety net: whatever the reason (an edge case in observer timing, an
+  // element with unusual overflow/height at observe-time, a browser quirk
+  // in how some visual effect interacts with intersection detection), no
+  // .reveal element may stay invisible forever. 2s after the page has
+  // fully loaded, force-reveal anything still waiting.
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.reveal:not(.is-visible)').forEach(revealElement);
+    }, 2000);
+  });
 
   /* ---------- Hero background parallax ----------
      Background photo should net out to drifting at ~35% of scroll speed —

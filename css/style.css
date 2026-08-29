@@ -117,10 +117,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* ---------- Scroll reveal — one cinematic system, varied by content type ----------
-   Every variant only ever animates opacity/transform/clip-path (never layout
-   properties), draws from the shared easing curve(s) and sits in a slow
-   900-1400ms duration family, and is applied once (JS unobserves after the
-   first trigger). Content-type modifiers control the *starting* transform;
+   Every variant only ever animates opacity/transform (never layout
+   properties, never clip-path — see the .reveal--image note below for why),
+   draws from the shared easing curve(s) and sits in a slow 900-1400ms
+   duration family, and is applied once (JS unobserves after the first
+   trigger). Content-type modifiers control the *starting* transform;
    .is-visible always resolves to the same settled state. */
 .reveal {
   opacity: 0;
@@ -172,21 +173,25 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
               transform 900ms var(--ease-spring) var(--delay, 0ms);
 }
 
-/* Images — signature clip-path curtain wipe: fully hidden behind a clip from
-   the right, opens to reveal; the <img> inside (or its .media-zoom hover
-   wrapper — see component sections below) starts zoomed in and settles to
-   its natural scale over the same beat, for a gentle "unveiling" feel. The
-   wrapper itself never fades (opacity stays 1) — the clip-path *is* the
-   reveal — and its own transform is left alone so it never fights the
-   nested <img>'s independent entrance/hover transforms. */
+/* Images — zoom-settle unveil: fades in while the <img> inside (or its
+   .media-zoom hover wrapper — see component sections below) starts zoomed
+   in and settles to its natural scale over the same beat.
+   NOTE: this used to be a clip-path curtain wipe (wrapper permanently
+   opacity:1, clip-path animating the reveal instead). That broke in
+   practice — a clip-path that starts at zero rendered width/area makes
+   this browser's IntersectionObserver report ~0% intersection forever, so
+   threshold:0.15 never fires and the element can never trigger its own
+   reveal (confirmed via a headless-browser check: is-visible never landed,
+   computed clip-path stayed stuck at the fully-clipped starting value).
+   Opacity is what the observer reliably detects for every other .reveal
+   variant, so images use it too now — reliability over the extra flourish. */
 .reveal--image {
-  opacity: 1;
+  opacity: 0;
   transform: none;
-  clip-path: inset(0 0 0 100%);
-  transition: clip-path 1150ms var(--ease-cinematic) var(--delay, 0ms);
+  transition: opacity 1000ms var(--ease-cinematic) var(--delay, 0ms);
 }
 .reveal--image.is-visible {
-  clip-path: inset(0 0 0 0%);
+  opacity: 1;
 }
 .reveal--image img {
   transform: scale(1.15);
@@ -208,12 +213,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal,
-  .reveal--image,
   .reveal--image img,
   .word {
     opacity: 1 !important;
     transform: none !important;
-    clip-path: none !important;
     transition: none !important;
   }
   .hero__bg-img { transform: none !important; }
