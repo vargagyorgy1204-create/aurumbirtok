@@ -921,7 +921,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      spanning hero card's own auto content size. A definite, viewport-relative
      row height makes align-self:stretch behave exactly as expected for every
      card, so precise height targets are reliable instead of guesswork. */
-  grid-template-rows: repeat(2, 22.5vw);
+  /* Uneven split (was an equal 22.5vw/22.5vw) so the two small top-right
+     cards read taller/more prominent and the bottom-right wide card sits
+     shorter — same 45vw total, so the spanning hero card's own height is
+     unchanged. */
+  grid-template-rows: 27vw 18vw;
   gap: 2rem;
   text-align: left;
 }
@@ -930,6 +934,32 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
+/* Bento Assemble — each card animates into its own grid slot once, the
+   first time the section scrolls into view (js/script.js adds .is-in to
+   .featured__grid via a small, scoped IntersectionObserver, same proven
+   pattern as Csapatunk/Ingatlanok). Targets the card itself (opacity/
+   transform) — never .featured-card__media img, which already carries its
+   own hover-zoom transition, so the two never fight over one element's
+   timing. */
+.featured-card--hero {
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 900ms ease-out, transform 900ms ease-out;
+}
+.featured-card:not(.featured-card--hero):not(.featured-card--wide) {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 900ms ease-out, transform 900ms ease-out;
+}
+.featured-card--wide {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 900ms ease-out, transform 900ms ease-out;
+}
+.featured__grid.is-in .featured-card--hero { opacity: 1; transform: none; }
+.featured__grid.is-in .featured-card:not(.featured-card--hero):not(.featured-card--wide):nth-of-type(2) { opacity: 1; transform: none; transition-delay: 0.2s; }
+.featured__grid.is-in .featured-card:not(.featured-card--hero):not(.featured-card--wide):nth-of-type(3) { opacity: 1; transform: none; transition-delay: 0.35s; }
+.featured__grid.is-in .featured-card--wide { opacity: 1; transform: none; transition-delay: 0.5s; }
 .featured-card__media {
   aspect-ratio: 16/10;
   overflow: hidden;
@@ -995,12 +1025,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-white);
 }
 
-/* Small cards (top-right): sit in the two remaining top-row cells. */
+/* Small cards (top-right): sit in the two remaining top-row cells. Flex
+   column with the photo at flex:1 (rather than a fixed aspect-ratio) so it
+   automatically fills however tall row 1 ends up being — no blank gap
+   below the text, no guessed aspect-ratio number to keep in sync if the
+   row height ever changes again. */
 .featured-card:not(.featured-card--hero):not(.featured-card--wide) {
   grid-row: 1;
+  display: flex;
+  flex-direction: column;
 }
 .featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__media {
-  aspect-ratio: 5/4;
+  aspect-ratio: auto;
+  flex: 1;
+  min-height: 0;
 }
 .featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__body {
   padding: 1.25rem;
@@ -1058,6 +1096,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .featured-card--wide .featured-card__body h3 {
   font-size: 1.2rem;
+}
+
+/* Placed AFTER every unconditional .featured-card* entrance rule above —
+   same cascade-order fix applied to hero/Csapatunk/Ingatlanok: @media
+   doesn't add specificity, so declaring this earlier would lose to the
+   later unconditional rules even when the condition matches. */
+@media (prefers-reduced-motion: reduce) {
+  .featured-card--hero,
+  .featured-card:not(.featured-card--hero):not(.featured-card--wide),
+  .featured-card--wide {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ==========================================================================
@@ -1495,10 +1547,32 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .intro__features { grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }
   .property-card { flex: 0 0 clamp(203px, 45vw, 365px); }
 
-  /* Bento -> simpler 2-col stack: hero full-width on top, the 3 cards below. */
-  .featured__grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
+  /* Bento -> simpler 2-col stack: hero full-width on top, the 3 cards below.
+     grid-template-rows (an explicit 3-track list) instead of grid-auto-rows
+     (implicit tracks) fixes a real, pre-existing bug at this breakpoint
+     (confirmed against the previously committed version, so it predates
+     this session's other changes here): with implicit grid-auto-rows:auto,
+     mixing column-spanning items (hero/wide, grid-column:1/3) with
+     non-spanning ones (the 2 small cards) in the same auto-sized grid made
+     this browser compute row tracks noticeably shorter than the cards'
+     actual aspect-ratio-driven content height — cards visibly overlapped
+     the row below them (verified via getBoundingClientRect: a row's cards
+     started well before the previous row's real bottom edge). Naming the
+     same 3 auto rows explicitly instead resolves each one correctly
+     (verified: grid-template-rows then computes to each row's true content
+     height, and the rects no longer overlap). There are always exactly 3
+     rows here by design (hero / 2 small cards / wide), so an explicit
+     3-value list isn't fragile. */
+  .featured__grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto auto auto; }
   .featured-card--hero { grid-column: 1 / 3; grid-row: auto; aspect-ratio: 16/9; }
-  .featured-card:not(.featured-card--hero):not(.featured-card--wide) { grid-row: auto; }
+  .featured-card:not(.featured-card--hero):not(.featured-card--wide) {
+    grid-row: auto;
+    display: block;
+  }
+  .featured-card:not(.featured-card--hero):not(.featured-card--wide) .featured-card__media {
+    flex: none;
+    aspect-ratio: 5/4;
+  }
   .featured-card--wide { grid-column: 1 / 3; grid-row: auto; }
 }
 

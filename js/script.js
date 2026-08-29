@@ -281,6 +281,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ---------- Featured grid "Bento Assemble" (small, scoped IntersectionObserver) ----------
+     Same proven pattern as Csapatunk/Ingatlanok: one observer, one element,
+     unobserve() immediately on trigger, opacity/transform only. */
+  const featuredGrid = document.querySelector('.featured__grid');
+  if (featuredGrid) {
+    const prefersReducedMotionFeatured = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotionFeatured || !('IntersectionObserver' in window)) {
+      featuredGrid.classList.add('is-in');
+    } else {
+      const featuredObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      featuredObserver.observe(featuredGrid);
+    }
+  }
+
   /* ---------- Testimonial showcase (photo + card change together) ---------- */
   const testimonials = [
     {
