@@ -611,6 +611,23 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   grid-template-columns: repeat(4, 1fr);
   gap: 1.75rem;
 }
+/* Drive-in entrance, triggered once by a small scoped IntersectionObserver
+   in script.js (js adds .is-in) — only opacity/transform on .team-card
+   itself, so it never touches the existing hover effect below (that lives
+   on the nested .team-card__photo img, a different element/properties). */
+.team-card {
+  opacity: 0;
+  transform: translateX(70px);
+  transition: opacity 1000ms ease-out, transform 1000ms ease-out;
+}
+.team-card.is-in {
+  opacity: 1;
+  transform: translateX(0);
+}
+.team-card:nth-child(1) { transition-delay: 0s; }
+.team-card:nth-child(2) { transition-delay: 0.18s; }
+.team-card:nth-child(3) { transition-delay: 0.36s; }
+.team-card:nth-child(4) { transition-delay: 0.54s; }
 .team-card__photo {
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -658,6 +675,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--color-white);
   color: var(--color-dark);
   border-color: var(--color-white);
+}
+
+/* Placed AFTER the unconditional .team-card rules above — same lesson as
+   the hero's reduced-motion fix: @media doesn't add specificity, so this
+   would lose the cascade to them if declared earlier in the file, even
+   when the media condition matches. */
+@media (prefers-reduced-motion: reduce) {
+  .team-card {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ==========================================================================

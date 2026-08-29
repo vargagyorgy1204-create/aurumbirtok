@@ -66,6 +66,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* ---------- Team card drive-in (small, scoped IntersectionObserver) ----------
+     Deliberately tiny and self-contained — one observer, exactly 4 elements,
+     nothing shared with the rest of the site. Only opacity/transform (never
+     clip-path, which is what broke the previous reveal system's observer),
+     unobserve()'d immediately on trigger, no fallback timers. */
+  const teamCards = document.querySelectorAll('.team-card');
+  const prefersReducedMotionTeam = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (teamCards.length) {
+    if (prefersReducedMotionTeam || !('IntersectionObserver' in window)) {
+      teamCards.forEach(card => card.classList.add('is-in'));
+    } else {
+      const teamObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      teamCards.forEach(card => teamObserver.observe(card));
+    }
+  }
+
   /* ---------- FAQ accordion ---------- */
   const accordionItems = document.querySelectorAll('.accordion-item');
 
