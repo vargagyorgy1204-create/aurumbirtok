@@ -156,6 +156,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (numEl) runCountUp(numEl);
   }
 
+  // Per-element safety-net timers: keyed by element, so each one can be
+  // cancelled the moment the real observer reveals that element normally.
+  // (A single global "reveal everything N seconds after load" timer was
+  // tried here before and was a bug, not a safety net — 2s after *load* is
+  // nowhere near enough time for a user to actually scroll down a full
+  // page, so it fired for every below-the-fold element almost immediately,
+  // silently replacing every scroll-triggered reveal with "everything pops
+  // in right after load". A fallback must be scoped per element and long
+  // enough that it only ever fires for something genuinely stuck — not as
+  // a blanket timer racing the user's own scrolling.)
+  const FALLBACK_MS = 12000;
+  const fallbackTimers = new Map();
+
+  function revealElementAndClearFallback(el) {
+    revealElement(el);
+    const timer = fallbackTimers.get(el);
+    if (timer) {
+      clearTimeout(timer);
+      fallbackTimers.delete(el);
+    }
+  }
+
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
@@ -165,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // re-scroll, and unobserving immediately means it can't be
         // re-evaluated (and re-transitioned) by a later layout shift either.
         if (entry.isIntersecting) {
-          revealElement(entry.target);
+          revealElementAndClearFallback(entry.target);
           observer.unobserve(entry.target);
         }
       });
@@ -177,22 +199,21 @@ document.addEventListener('DOMContentLoaded', () => {
       // clever and fragile.)
     }, { threshold: 0.15, rootMargin: '0px 0px 0px 0px' });
 
-    revealEls.forEach(el => revealObserver.observe(el));
+    revealEls.forEach(el => {
+      revealObserver.observe(el);
+      // Last-resort backstop for THIS element only — e.g. an observer edge
+      // case, or a container whose overflow/height was unusual at
+      // observe-time. 12s gives a real user plenty of time to actually
+      // scroll to it first; the timer is cancelled the instant the
+      // observer reveals the element for real, so this never fires for
+      // the vast majority of elements on an ordinary page visit.
+      const timer = setTimeout(() => revealElementAndClearFallback(el), FALLBACK_MS);
+      fallbackTimers.set(el, timer);
+    });
   } else {
     // Fallback: no IntersectionObserver support
     revealEls.forEach(revealElement);
   }
-
-  // Safety net: whatever the reason (an edge case in observer timing, an
-  // element with unusual overflow/height at observe-time, a browser quirk
-  // in how some visual effect interacts with intersection detection), no
-  // .reveal element may stay invisible forever. 2s after the page has
-  // fully loaded, force-reveal anything still waiting.
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      document.querySelectorAll('.reveal:not(.is-visible)').forEach(revealElement);
-    }, 2000);
-  });
 
   /* ---------- Hero background parallax ----------
      Background photo should net out to drifting at ~35% of scroll speed —
