@@ -74,6 +74,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const teamCards = document.querySelectorAll('.team-card');
   const prefersReducedMotionTeam = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Once a card finishes driving in, briefly auto-plays its own hover
+  // effect (grayscale -> color + zoom) as an unmissable one-time preview —
+  // then lets go, so real :hover keeps working normally afterwards.
+  function showcaseTeamCardHover(card) {
+    function onLanded(e) {
+      if (e.propertyName !== 'transform') return; // fires once per transitioned property — only act on one
+      card.removeEventListener('transitionend', onLanded);
+      card.classList.add('auto-hover');
+      setTimeout(() => card.classList.remove('auto-hover'), 1300);
+    }
+    card.addEventListener('transitionend', onLanded);
+  }
+
   if (teamCards.length) {
     if (prefersReducedMotionTeam || !('IntersectionObserver' in window)) {
       teamCards.forEach(card => card.classList.add('is-in'));
@@ -82,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-in');
+            showcaseTeamCardHover(entry.target);
             observer.unobserve(entry.target);
           }
         });

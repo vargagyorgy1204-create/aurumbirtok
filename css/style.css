@@ -618,7 +618,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .team-card {
   opacity: 0;
   transform: translateX(70px);
-  transition: opacity 1000ms ease-out, transform 1000ms ease-out;
+  transition: opacity 1500ms ease-out, transform 1500ms ease-out;
 }
 .team-card.is-in {
   opacity: 1;
@@ -639,9 +639,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 100%;
   object-fit: cover;
   filter: grayscale(100%);
-  transition: filter var(--transition), transform var(--transition);
+  /* Shared, slow timing for both real hover and the auto-triggered
+     showcase below — kept identical so a visitor who hovers right after
+     watching a card auto-reveal doesn't feel a jarring speed mismatch. */
+  transition: filter 1000ms ease, transform 1000ms ease;
 }
-.team-card:hover .team-card__photo img {
+/* .auto-hover is added briefly by script.js right as each card finishes
+   driving in — a one-time, unmissable preview of the hover effect,
+   staggered per card the same way the entrance itself is. Real :hover
+   keeps working normally afterwards. */
+.team-card:hover .team-card__photo img,
+.team-card.auto-hover .team-card__photo img {
   filter: grayscale(0%);
   transform: scale(1.04);
 }
