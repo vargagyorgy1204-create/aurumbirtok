@@ -1231,6 +1231,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--color-white);
 }
 
+/* Liquid glass — same rim + glossy-highlight treatment as the hero stat
+   badges and navbar pill. Deliberately high base opacity (92%, not a truly
+   transparent pane): backdrop-filter is GPU-dependent and silently
+   fails-weak on some devices (confirmed on the navbar pill earlier), so
+   the card needs to read as a deliberate frosted card — and keep its dark
+   text legible — even when the blur itself doesn't render. */
 .testimonial-card {
   position: absolute;
   top: 50%;
@@ -1243,11 +1249,39 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 440px;
   display: flex;
   flex-direction: column;
-  background: var(--color-white);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   color: var(--color-dark);
   border-radius: var(--radius-lg);
   padding: 3.25rem 2.5rem;
   box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  overflow: hidden;
+}
+.testimonial-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.1) 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.testimonial-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255,255,255,0.5), transparent 65%);
+  pointer-events: none;
+}
+.testimonial-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .testimonial-card__author {
