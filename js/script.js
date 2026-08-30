@@ -431,6 +431,28 @@ document.addEventListener('DOMContentLoaded', () => {
       }, { threshold: 0.5 });
       testimonialObserver.observe(testimonialShowcase);
     }
+
+    /* ---------- Header fade-in ----------
+       Separate small observer on the whole .testimonials section (not
+       .testimonial-showcase — the header sits BEFORE it in the DOM, so a
+       CSS sibling selector off that element can't reach backwards to it).
+       Same proven pattern as Ingatlanok/Extra ajánlatok's header fade. */
+    const testimonialsSection = document.querySelector('.testimonials');
+    if (testimonialsSection) {
+      if (prefersReducedMotionTestimonial || !('IntersectionObserver' in window)) {
+        testimonialsSection.classList.add('head-in');
+      } else {
+        const testimonialsHeadObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('head-in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.5 });
+        testimonialsHeadObserver.observe(testimonialsSection);
+      }
+    }
   }
 
 });
