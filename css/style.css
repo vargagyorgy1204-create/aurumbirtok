@@ -1553,7 +1553,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .cta-panel-wrap {
   background: var(--color-dark);
   padding: 6rem var(--container-pad);
-  min-height: 100vh;
+  min-height: 82vh;
   display: flex;
   align-items: center;
 }
