@@ -1232,11 +1232,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* Liquid glass — same rim + glossy-highlight treatment as the hero stat
-   badges and navbar pill. Deliberately high base opacity (92%, not a truly
-   transparent pane): backdrop-filter is GPU-dependent and silently
-   fails-weak on some devices (confirmed on the navbar pill earlier), so
-   the card needs to read as a deliberate frosted card — and keep its dark
-   text legible — even when the blur itself doesn't render. */
+   badges and navbar pill. First pass used a deliberately high 92% base
+   opacity (worried about legibility if backdrop-filter renders weak on
+   some devices, per the navbar lesson) — but that read as barely
+   different from the old solid-white card. Lower opacity + stronger
+   blur/saturate here for a clearly visible glass pane; text stays legible
+   thanks to the blur itself softening the photo behind it, plus the
+   dedicated text-shadow below as a safety margin. */
 .testimonial-card {
   position: absolute;
   top: 50%;
@@ -1249,22 +1251,32 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 440px;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
   color: var(--color-dark);
   border-radius: var(--radius-lg);
   padding: 3.25rem 2.5rem;
   box-shadow: 0 20px 50px rgba(0,0,0,0.35);
   overflow: hidden;
 }
+/* Legibility margin now that the pane itself is much lighter/more
+   transparent — a soft light halo directly behind the text so it stays
+   readable over busier parts of the photo, without needing an opaque
+   background. */
+.testimonial-card__quote,
+.testimonial-card__property,
+.testimonial-card__name,
+.testimonial-card__role {
+  text-shadow: 0 1px 12px rgba(255,255,255,0.8);
+}
 .testimonial-card::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.1) 60%);
+  padding: 1.5px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.15) 55%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
