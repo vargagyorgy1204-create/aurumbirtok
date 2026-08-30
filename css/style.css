@@ -247,19 +247,54 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 1rem;
 }
 
+/* Same "liquid glass" treatment as the hero stat badges below: a gradient
+   rim + glossy corner highlight, layered on TOP of the blur (not instead
+   of it). backdrop-filter needs GPU compositing — some devices/browser
+   configs (VMs, remote desktops, disabled hardware acceleration) silently
+   skip it even when fully supported, at which point this pill would
+   otherwise read as a flat, half-finished rectangle. The rim/shine make it
+   look like a deliberate glass card either way, blur or no blur. */
 .navbar__links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1.75rem;
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--color-white);
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.1);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.25);
+  border: none;
   border-radius: 999px;
   padding: 0.7rem 1.75rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  overflow: hidden;
+}
+.navbar__links::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.05) 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.navbar__links::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 60% 90% at 12% 15%, rgba(255,255,255,0.28), transparent 65%);
+  pointer-events: none;
+}
+.navbar__links > li {
+  position: relative;
+  z-index: 1;
 }
 .navbar__links a {
   transition: opacity var(--transition);
@@ -1617,6 +1652,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     padding: 0;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    overflow: visible;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -1628,6 +1664,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     z-index: 15;
   }
   .navbar__links.is-open { transform: translateX(0); }
+  /* Glass rim/shine is a hero-photo-overlay effect — not meant for the
+     solid, full-screen mobile menu background. */
+  .navbar__links::before,
+  .navbar__links::after {
+    content: none;
+  }
 
   .intro__features { grid-template-columns: 1fr; gap: 2.5rem; }
 
