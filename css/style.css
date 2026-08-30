@@ -1157,6 +1157,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--color-dark);
   color: var(--color-white);
   padding: 7rem var(--container-pad);
+  /* Unlike Kapcsolat (dark footer right after it, so a shorter section still
+     reads as seamless), this section sits between two LIGHT sections
+     (Extra ajánlatok above, GYIK below) — anything less than a full
+     viewport leaves a visible white sliver on one side or the other. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .testimonials__head {
   display: flex;
