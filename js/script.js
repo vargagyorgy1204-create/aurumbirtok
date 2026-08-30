@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.2 });
+      }, { threshold: 0.5 });
       teamCards.forEach(card => teamObserver.observe(card));
     }
   }
@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.3 });
+      }, { threshold: 0.5 });
       carouselSectionObserver.observe(carouselSection);
     } else if (carouselSection) {
       carouselSection.classList.add('is-in');
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.2 });
+      }, { threshold: 0.5 });
       featuredObserver.observe(featuredGrid);
     }
   }
@@ -428,7 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.3 });
+      }, { threshold: 0.5 });
       testimonialObserver.observe(testimonialShowcase);
     }
   }
