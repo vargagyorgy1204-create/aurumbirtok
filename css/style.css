@@ -1276,7 +1276,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   box-shadow: 0 20px 50px rgba(0,0,0,0.35);
   overflow: hidden;
   opacity: 0;
-  transition: opacity 900ms ease-out 0.25s, transform 900ms ease-out 0.25s;
+  transition: opacity 1600ms ease-out 0.6s, transform 1600ms ease-out 0.6s;
 }
 .testimonial-showcase.is-in .testimonial-card {
   opacity: 1;
