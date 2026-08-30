@@ -1231,14 +1231,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--color-white);
 }
 
-/* Liquid glass — same rim + glossy-highlight treatment as the hero stat
-   badges and navbar pill. First pass used a deliberately high 92% base
-   opacity (worried about legibility if backdrop-filter renders weak on
-   some devices, per the navbar lesson) — but that read as barely
-   different from the old solid-white card. Lower opacity + stronger
-   blur/saturate here for a clearly visible glass pane; text stays legible
-   thanks to the blur itself softening the photo behind it, plus the
-   dedicated text-shadow below as a safety margin. */
+/* Liquid glass — the exact same "dark glass" treatment as the hero stat
+   badges (.hero__badge): a real dark tint (not just low-opacity white
+   relying on a dark photo behind it, which the hero badges can get away
+   with but this card's own testimonial photos vary from bright to dark)
+   + blur, gradient rim, and corner glossy highlight, all with matching
+   values. White text on a genuinely dark tint stays legible whether or
+   not backdrop-filter's GPU compositing actually renders (same resilience
+   the hero badges already have). */
 .testimonial-card {
   position: absolute;
   top: 50%;
@@ -1251,32 +1251,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   height: 440px;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  color: var(--color-dark);
+  background: rgba(30, 30, 30, 0.4);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  color: var(--color-white);
   border-radius: var(--radius-lg);
   padding: 3.25rem 2.5rem;
   box-shadow: 0 20px 50px rgba(0,0,0,0.35);
   overflow: hidden;
-}
-/* Legibility margin now that the pane itself is much lighter/more
-   transparent — a soft light halo directly behind the text so it stays
-   readable over busier parts of the photo, without needing an opaque
-   background. */
-.testimonial-card__quote,
-.testimonial-card__property,
-.testimonial-card__name,
-.testimonial-card__role {
-  text-shadow: 0 1px 12px rgba(255,255,255,0.8);
 }
 .testimonial-card::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.15) 55%);
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.05) 60%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -1288,7 +1278,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(ellipse 60% 50% at 15% 10%, rgba(255,255,255,0.5), transparent 65%);
+  background: radial-gradient(ellipse 70% 55% at 18% 12%, rgba(255,255,255,0.28), transparent 65%);
   pointer-events: none;
 }
 .testimonial-card > * {
@@ -1310,20 +1300,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .testimonial-card__name {
   font-size: 1.15rem;
   font-weight: 600;
+  color: var(--color-white);
 }
 .testimonial-card__role {
   font-size: 0.95rem;
-  color: var(--color-gray-medium);
+  color: rgba(255,255,255,0.78);
 }
 .testimonial-card__property {
   font-size: 0.95rem;
   font-weight: 600;
   margin: 2.2rem 0 1.2rem;
+  color: var(--color-white);
 }
 .testimonial-card__quote {
   font-size: 0.92rem;
   line-height: 1.9;
-  color: var(--color-gray-medium);
+  color: rgba(255,255,255,0.72);
 }
 .testimonial-card__footer {
   display: flex;
@@ -1339,6 +1331,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 0.4rem;
   font-size: 0.85rem;
   font-weight: 600;
+  color: var(--color-white);
 }
 .testimonial-card__stars {
   color: #E4B15A;
@@ -1353,20 +1346,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: none;
-  background: var(--color-dark);
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.1);
   color: var(--color-white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--transition);
+  transition: background var(--transition), border-color var(--transition);
 }
 .testimonial-card__nav button svg {
   width: 14px;
   height: 14px;
 }
 .testimonial-card__nav button:hover {
-  background: #000;
+  background: rgba(255,255,255,0.22);
+  border-color: rgba(255,255,255,0.5);
 }
 
 /* Placed AFTER the unconditional .testimonial-showcase__img rules above —
