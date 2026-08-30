@@ -1579,7 +1579,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .cta-panel-wrap.is-in .cta-panel {
   opacity: 1;
   transform: none;
-  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+  /* Kept tight (small blur, no spread) on purpose — a wide blur here bleeds
+     black across the whole dark wrap section, making it visibly darker than
+     .footer even though both share the same --color-dark background. */
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
 }
 
 .cta-panel__main { display: flex; flex-direction: column; }
@@ -1693,7 +1696,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     transition: none;
   }
   .cta-panel {
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
   }
 }
 
