@@ -1552,9 +1552,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    ========================================================================== */
 .cta-panel-wrap {
   background: var(--color-dark);
-  padding: 6rem var(--container-pad) 3rem;
+  padding: 6rem var(--container-pad);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
 }
 .cta-panel {
+  width: 100%;
   background: var(--color-gray-light);
   color: var(--color-dark);
   border-radius: var(--radius-lg);
