@@ -455,4 +455,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ---------- GYIK (FAQ) cascade entrance ----------
+     Small, scoped IntersectionObserver (same proven pattern used across the
+     site) on the whole .faq section, threshold 0.5, one-shot. Adds .is-in,
+     which drives both the left-column header fade and the accordion rows'
+     staggered waterfall reveal in CSS. */
+  const faqSection = document.querySelector('.faq');
+  const prefersReducedMotionFaq = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (faqSection) {
+    if (prefersReducedMotionFaq || !('IntersectionObserver' in window)) {
+      faqSection.classList.add('is-in');
+    } else {
+      const faqObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      faqObserver.observe(faqSection);
+    }
+  }
+
 });

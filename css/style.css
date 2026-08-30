@@ -1443,9 +1443,38 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin: 1.25rem 0 2rem;
   max-width: 380px;
 }
+
+/* ---------- Staggered Cascade entrance ----------
+   Small, scoped IntersectionObserver in script.js adds .is-in to .faq —
+   left column header fades up in sequence, accordion rows waterfall in
+   one after another. Opacity/transform only (never clip-path — proven to
+   permanently break intersection detection). */
+.faq__left .eyebrow,
+.faq__left .section-title,
+.faq__text,
+.faq__left .btn {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1800ms ease-out, transform 1800ms ease-out;
+}
+.faq.is-in .faq__left .eyebrow { opacity: 1; transform: none; }
+.faq.is-in .faq__left .section-title { opacity: 1; transform: none; transition-delay: 0.25s; }
+.faq.is-in .faq__text { opacity: 1; transform: none; transition-delay: 0.5s; }
+.faq.is-in .faq__left .btn { opacity: 1; transform: none; transition-delay: 0.75s; }
+
 .accordion-item {
   border-bottom: 1px solid #E2E2E2;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1400ms ease-out, transform 1400ms ease-out;
 }
+.faq.is-in .accordion-item { opacity: 1; transform: none; }
+.faq.is-in .accordion-item:nth-child(1) { transition-delay: 0.15s; }
+.faq.is-in .accordion-item:nth-child(2) { transition-delay: 0.29s; }
+.faq.is-in .accordion-item:nth-child(3) { transition-delay: 0.43s; }
+.faq.is-in .accordion-item:nth-child(4) { transition-delay: 0.57s; }
+.faq.is-in .accordion-item:nth-child(5) { transition-delay: 0.71s; }
+.faq.is-in .accordion-item:nth-child(6) { transition-delay: 0.85s; }
 .accordion-item__question {
   width: 100%;
   display: flex;
@@ -1498,6 +1527,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: var(--color-gray-medium);
   font-size: 0.92rem;
   max-width: 520px;
+}
+
+/* Placed AFTER the unconditional .faq/.accordion-item rules above — same
+   cascade-order fix applied to every other section: @media doesn't add
+   specificity, so declaring this earlier would lose to the later
+   unconditional rules even when the condition matches. */
+@media (prefers-reduced-motion: reduce) {
+  .faq__left .eyebrow,
+  .faq__left .section-title,
+  .faq__text,
+  .faq__left .btn,
+  .accordion-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ==========================================================================
