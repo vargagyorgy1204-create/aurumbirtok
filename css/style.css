@@ -1173,8 +1173,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   text-align: right;
 }
 
+/* Glass Materialize — the whole block (photo) fades+scales in as one unit
+   the first time it scrolls into view; the reveal glass card below gets
+   its own slightly-delayed fade+scale, as if it "condenses" separately.
+   Reuses the .is-in class already added by the existing scoped
+   IntersectionObserver in script.js (the one that starts Ken Burns) — no
+   new JS needed, this is just another CSS consequence of that same class. */
 .testimonial-showcase {
   position: relative;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 1000ms ease-out, transform 1000ms ease-out;
+}
+.testimonial-showcase.is-in {
+  opacity: 1;
+  transform: none;
 }
 .testimonial-showcase__media {
   position: relative;
@@ -1243,7 +1256,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   position: absolute;
   top: 50%;
   right: 1.5rem;
-  transform: translateY(-50%);
+  /* translateY(-50%) is the vertical-centering trick — the entrance scale
+     below must always be combined with it, never replace it (same lesson
+     as .hero__cta's translateX(-50%) centering). */
+  transform: translateY(-50%) scale(0.94);
   width: min(420px, 90%);
   /* Fixed height (not auto) so all 4 testimonials render as an identical-size
      card regardless of quote/property-name length — the quote area absorbs
@@ -1259,6 +1275,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   padding: 3.25rem 2.5rem;
   box-shadow: 0 20px 50px rgba(0,0,0,0.35);
   overflow: hidden;
+  opacity: 0;
+  transition: opacity 900ms ease-out 0.25s, transform 900ms ease-out 0.25s;
+}
+.testimonial-showcase.is-in .testimonial-card {
+  opacity: 1;
+  transform: translateY(-50%);
 }
 .testimonial-card::before {
   content: '';
@@ -1373,6 +1395,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     transform: none;
     transition: none;
   }
+  .testimonial-showcase,
+  .testimonial-card {
+    opacity: 1;
+    transition: none;
+  }
+  .testimonial-showcase { transform: none; }
+  /* translateY(-50%) is the vertical-centering transform, not part of the
+     entrance — keep it. The <=768px breakpoint's own unconditional
+     transform:none (declared later in the file) correctly overrides this
+     just for that breakpoint, same as the non-reduced-motion entrance. */
+  .testimonial-card { transform: translateY(-50%); }
 }
 
 /* ==========================================================================
@@ -1750,6 +1783,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     width: 100%;
     margin-top: 1.5rem;
     box-shadow: none;
+    transform: none;
+  }
+  /* No translateY(-50%) to combine with at this breakpoint (card is a
+     static block, not vertically centered) — the entrance is opacity-only
+     here. Declared after the general rule above, so it correctly wins just
+     for this breakpoint. */
+  .testimonial-showcase.is-in .testimonial-card {
     transform: none;
   }
 
