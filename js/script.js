@@ -478,4 +478,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ---------- Kapcsolat (CTA panel) Panel Rise entrance ----------
+     Small, scoped IntersectionObserver (same proven pattern used across the
+     site) on .cta-panel-wrap, threshold 0.5, one-shot. Adds .is-in, which
+     drives the panel's own fade+rise+shadow plus the staggered reveal of
+     its text and cards in CSS. */
+  const ctaPanelWrap = document.querySelector('.cta-panel-wrap');
+  const prefersReducedMotionCta = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ctaPanelWrap) {
+    if (prefersReducedMotionCta || !('IntersectionObserver' in window)) {
+      ctaPanelWrap.classList.add('is-in');
+    } else {
+      const ctaPanelObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      ctaPanelObserver.observe(ctaPanelWrap);
+    }
+  }
+
 });
