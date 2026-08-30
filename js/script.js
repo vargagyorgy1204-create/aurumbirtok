@@ -381,18 +381,56 @@ document.addEventListener('DOMContentLoaded', () => {
       testDots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === i));
     }
 
+    const prefersReducedMotionTestimonial = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let testAnimating = false;
+
     function goToTestimonial(index) {
       const total = testimonials.length;
-      testIndex = (index + total) % total;
-      // Instant swap — the photo and the card content always update together
-      // in one go, so the image never shows while the text is a different review.
-      fillTestimonial(testIndex);
+      const nextIndex = (index + total) % total;
+      if (nextIndex === testIndex || testAnimating) return;
+
+      if (prefersReducedMotionTestimonial) {
+        testIndex = nextIndex;
+        fillTestimonial(testIndex);
+        return;
+      }
+
+      // Crossfade — the photo fades out, and only while it's invisible do
+      // both the src AND the card content change together (fillTestimonial
+      // already keeps them in lockstep), so it's never showing while the
+      // text is a different review, same as the old instant-swap did — just
+      // hidden behind a fade now instead of a hard cut.
+      testAnimating = true;
+      testImg.style.opacity = '0';
+      setTimeout(() => {
+        testIndex = nextIndex;
+        fillTestimonial(testIndex);
+        testImg.style.opacity = '1';
+        setTimeout(() => { testAnimating = false; }, 450);
+      }, 450);
     }
 
     testPrev.addEventListener('click', () => goToTestimonial(testIndex - 1));
     testNext.addEventListener('click', () => goToTestimonial(testIndex + 1));
 
     fillTestimonial(testIndex);
+
+    /* ---------- Ken Burns breathing, starts once scrolled into view ----------
+       Small, scoped IntersectionObserver (same proven pattern as Csapatunk/
+       Ingatlanok/Featured) — this section is below the fold, so the loop
+       shouldn't already be running before anyone's scrolled to it. */
+    const testimonialShowcase = document.querySelector('.testimonial-showcase');
+    if (testimonialShowcase && !prefersReducedMotionTestimonial && 'IntersectionObserver' in window) {
+      const testimonialObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      testimonialObserver.observe(testimonialShowcase);
+    }
   }
 
 });

@@ -1152,6 +1152,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      sized to just frame the card + equal top/bottom margin, at any width. */
   height: clamp(535px, 37.4vw, 550px);
   object-fit: cover;
+  /* Crossfade on prev/next (opacity, toggled in script.js) and a slow Ken
+     Burns breathing loop (transform) — different properties, so the two
+     never fight over one transition/animation. The loop only starts once
+     script.js's scoped IntersectionObserver adds .is-in to the ancestor
+     (this section is below the fold, unlike the hero's always-on version). */
+  transition: opacity 450ms ease;
+  transform: scale(1);
+  transform-origin: 50% 40%;
+}
+.testimonial-showcase.is-in .testimonial-showcase__img {
+  animation: testimonialKenBurns 26s ease-in-out infinite alternate;
+}
+@keyframes testimonialKenBurns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.07); }
 }
 
 /* Dot pagination, centered along the bottom edge of the big photo — same
@@ -1270,6 +1285,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .testimonial-card__nav button:hover {
   background: #000;
+}
+
+/* Placed AFTER the unconditional .testimonial-showcase__img rules above —
+   same cascade-order fix applied to hero/Csapatunk/Ingatlanok/Featured:
+   @media doesn't add specificity, so declaring this earlier would lose to
+   the later unconditional rules even when the condition matches. */
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-showcase__img {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ==========================================================================
