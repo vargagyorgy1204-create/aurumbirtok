@@ -621,6 +621,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   display: flex;
   flex-direction: column;
 }
+.intro__col--text .btn {
+  /* .btn is inline-flex (naturally content-sized), but as a direct child
+     of this column flex container it would otherwise inherit the default
+     align-items:stretch and get stretched to the column's full width. */
+  align-self: flex-start;
+}
 .intro__col--text h3 {
   font-family: var(--font-serif);
   font-weight: 400;
