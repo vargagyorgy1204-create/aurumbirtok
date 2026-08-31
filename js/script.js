@@ -66,6 +66,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* ---------- Intro (Miért mi) entrance ----------
+     Small, scoped IntersectionObserver (same proven pattern used across the
+     site) on .intro, threshold 0.5, one-shot. Adds .is-in, which drives the
+     eyebrow/title fade and the 3-column stagger in CSS. */
+  const introSection = document.querySelector('.intro');
+  const prefersReducedMotionIntro = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (introSection) {
+    if (prefersReducedMotionIntro || !('IntersectionObserver' in window)) {
+      introSection.classList.add('is-in');
+    } else {
+      const introObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      introObserver.observe(introSection);
+    }
+  }
+
   /* ---------- Team card drive-in (small, scoped IntersectionObserver) ----------
      Deliberately tiny and self-contained — one observer, exactly 4 elements,
      nothing shared with the rest of the site. Only opacity/transform (never
