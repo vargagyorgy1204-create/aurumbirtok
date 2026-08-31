@@ -658,11 +658,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 1.5rem;
 }
 .intro__partners-logos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-family: var(--font-serif);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-gray-medium);
   letter-spacing: 0.01em;
+}
+.intro__partners-logos svg {
+  flex-shrink: 0;
+  color: var(--color-gray-medium);
 }
 
 /* ---------- Center column: tall portrait photo ---------- */
