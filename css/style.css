@@ -611,12 +611,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   display: grid;
   grid-template-columns: 0.9fr 1.3fr 0.9fr;
   gap: 3rem;
-  align-items: start;
+  align-items: stretch;
   margin-top: 3.5rem;
   text-align: left;
 }
 
 /* ---------- Left column: text + CTA + partner wordmarks ---------- */
+.intro__col--text {
+  display: flex;
+  flex-direction: column;
+}
 .intro__col--text h3 {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -632,7 +636,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-bottom: 1.75rem;
 }
 .intro__partners {
-  margin-top: 3rem;
+  /* Pushed to the bottom of the (now stretched, full row-height) column so
+     it aligns with the bottom edge of the center image. */
+  margin-top: auto;
+  padding-top: 3rem;
 }
 .intro__partners-label {
   font-size: 0.85rem;
@@ -663,6 +670,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* ---------- Right column: feature list + reviews ---------- */
+.intro__col--features {
+  display: flex;
+  flex-direction: column;
+}
 .intro__feature-item {
   padding: 1.25rem 0;
   border-bottom: 1px solid #E2E2E2;
@@ -685,7 +696,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-top: 2.5rem;
+  /* Pushed to the bottom of the (now stretched, full row-height) column so
+     it aligns with the bottom edge of the center image. */
+  margin-top: auto;
+  padding-top: 2.5rem;
 }
 .intro__reviews-avatars {
   display: flex;
