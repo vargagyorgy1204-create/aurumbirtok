@@ -699,13 +699,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .intro__reviews {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
   /* Pushed to the bottom of the (now stretched, full row-height) column so
      it aligns with the bottom edge of the center image. */
   margin-top: auto;
   padding-top: 2.5rem;
+}
+.intro__reviews-heading {
+  font-size: 0.85rem;
+  color: var(--color-gray-medium);
+  margin-bottom: 0.85rem;
+}
+.intro__reviews-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 .intro__reviews-avatars {
   display: flex;
