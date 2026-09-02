@@ -1731,7 +1731,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   padding: 6rem var(--container-pad);
   min-height: 82vh;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
 }
 .cta-panel {
   width: 100%;
