@@ -384,7 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dot = document.createElement('button');
       dot.className = 'testimonial-dot';
       dot.setAttribute('aria-label', `Ugrás a(z) ${i + 1}. véleményre`);
-      dot.addEventListener('click', () => goToTestimonial(i));
+      dot.addEventListener('click', () => { cancelTestAutoplay(); goToTestimonial(i); });
       testDotsWrap.appendChild(dot);
     }
     const testDots = Array.from(testDotsWrap.children);
@@ -432,21 +432,50 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 450);
     }
 
-    testPrev.addEventListener('click', () => goToTestimonial(testIndex - 1));
-    testNext.addEventListener('click', () => goToTestimonial(testIndex + 1));
+    testPrev.addEventListener('click', () => { cancelTestAutoplay(); goToTestimonial(testIndex - 1); });
+    testNext.addEventListener('click', () => { cancelTestAutoplay(); goToTestimonial(testIndex + 1); });
 
     fillTestimonial(testIndex);
+
+    /* ---------- Living showcase: auto-advance a few reviews, once ----------
+       Same restrained pattern as the Ingatlanok carousel's autoplay: starts
+       ~2.5s after the entrance scroll-animation triggers (comfortably past
+       Glass Materialize settling — showcase 1000ms, card 600ms delay +
+       1600ms), then advances every ~2.5s for a few steps before stopping
+       and handing control back to the user. Any manual interaction (arrows,
+       a dot, or hovering the showcase) cancels whatever's still pending. */
+    let testAutoplayTimer = null;
+    let testAutoplayStepsLeft = 3;
+
+    function cancelTestAutoplay() {
+      if (testAutoplayTimer) { clearTimeout(testAutoplayTimer); testAutoplayTimer = null; }
+      testAutoplayStepsLeft = 0;
+    }
+    function scheduleTestAutoplayStep(delay) {
+      if (testAutoplayStepsLeft <= 0) return;
+      testAutoplayTimer = setTimeout(() => {
+        testAutoplayTimer = null;
+        if (testAutoplayStepsLeft <= 0) return;
+        testAutoplayStepsLeft--;
+        goToTestimonial(testIndex + 1);
+        scheduleTestAutoplayStep(2500);
+      }, delay);
+    }
 
     /* ---------- Ken Burns breathing, starts once scrolled into view ----------
        Small, scoped IntersectionObserver (same proven pattern as Csapatunk/
        Ingatlanok/Featured) — this section is below the fold, so the loop
        shouldn't already be running before anyone's scrolled to it. */
     const testimonialShowcase = document.querySelector('.testimonial-showcase');
+    if (testimonialShowcase) {
+      testimonialShowcase.addEventListener('mouseenter', cancelTestAutoplay);
+    }
     if (testimonialShowcase && !prefersReducedMotionTestimonial && 'IntersectionObserver' in window) {
       const testimonialObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-in');
+            scheduleTestAutoplayStep(2500);
             observer.unobserve(entry.target);
           }
         });
