@@ -647,7 +647,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-top: auto;
   padding-top: 3rem;
 }
-.intro__partners-label {
+.intro__partners .intro__partners-label {
+  /* Scoped with the parent class (instead of the bare .intro__partners-label
+     class alone) so this reliably beats .intro__col--text p's font-size —
+     a plain class selector is LESS specific than class+element, so without
+     this the 0.95rem paragraph size was winning over the intended 0.85rem. */
   font-size: 0.85rem;
   color: var(--color-gray-medium);
   margin-bottom: 0.85rem;
@@ -655,7 +659,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .intro__partners-logos {
   display: flex;
   flex-wrap: nowrap;
+  align-items: center;
   gap: 1.25rem;
+  /* Matches .intro__reviews-row's height (avatar circles are taller than
+     these badges) so "Partnereink:" and "Ügyfeleink" — both pushed down by
+     the same margin-top:auto — land on the same horizontal line. */
+  min-height: 2.5rem;
 }
 .intro__partners-logos span {
   display: inline-flex;
@@ -718,9 +727,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .intro__reviews {
   /* Pushed to the bottom of the (now stretched, full row-height) column so
-     it aligns with the bottom edge of the center image. */
+     it aligns with the bottom edge of the center image. Same padding-top
+     as .intro__partners so "Ügyfeleink" and "Partnereink:" land on the
+     same horizontal line. */
   margin-top: auto;
-  padding-top: 2.5rem;
+  padding-top: 3rem;
 }
 .intro__reviews-heading {
   font-size: 0.85rem;
