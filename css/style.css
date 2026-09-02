@@ -1728,7 +1728,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    ========================================================================== */
 .cta-panel-wrap {
   background: var(--color-dark);
-  padding: 6rem var(--container-pad) 4.5rem;
+  padding: 6rem var(--container-pad) 3.5rem;
   min-height: 82vh;
   display: flex;
   align-items: flex-end;
