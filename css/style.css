@@ -679,15 +679,15 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .intro__partner-mark {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid rgba(30, 30, 30, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--color-dark);
 }
@@ -756,6 +756,22 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .intro__reviews-avatars img:first-child {
   margin-left: 0;
+}
+.intro__reviews-count {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--color-white);
+  margin-left: -12px;
+  background: var(--color-dark);
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 .intro__reviews-rating {
   display: flex;
@@ -2038,6 +2054,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (max-width: 768px) {
   .navbar__burger { display: flex; }
   .navbar__socials { display: none; }
+  /* Nowrap (single row, desktop request) overflows this narrow column now
+     that the badges match the 40px avatar size — let it wrap here. */
+  .intro__partners-logos { flex-wrap: wrap; row-gap: 0.75rem; }
   .navbar__links {
     position: fixed;
     inset: 0;
