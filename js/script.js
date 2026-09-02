@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ---------- Living showcase: auto-advance a few cards, once ----------
        The first time the section scrolls into view, steps through 5 more
-       cards (3.5s apart) via the existing stepTo() above, then stops and
+       cards (2.5s apart) via the existing stepTo() above, then stops and
        hands control back to the user. Any manual interaction (arrows, a
        dot, or just hovering the carousel) cancels whatever's still
        pending — see cancelAutoplay() calls above. */
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         autoplayStepsLeft--;
         stepTo(currentSlot + 1);
         scheduleAutoplayStep();
-      }, 3500);
+      }, 2500);
     }
 
     const carouselSection = document.querySelector('.carousel-section');
