@@ -778,6 +778,18 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   flex-direction: column;
   line-height: 1.2;
 }
+.intro__reviews-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.intro__reviews-stars {
+  /* Same gold, same pattern as .testimonial-card__stars elsewhere on the
+     site — kept consistent rather than introducing a new accent color. */
+  color: #E4B15A;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+}
 .intro__reviews-score {
   font-family: var(--font-serif);
   font-size: 1.3rem;
