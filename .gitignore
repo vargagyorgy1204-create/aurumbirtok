@@ -1,0 +1,7 @@
+# Windows shell
+desktop.ini
+Thumbs.db
+ehthumbs.db
+
+# Editor/OS junk
+.DS_Store
