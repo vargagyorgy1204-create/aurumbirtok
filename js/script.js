@@ -220,20 +220,22 @@ document.addEventListener('DOMContentLoaded', () => {
       dots.forEach((dot, i) => dot.classList.toggle('is-active', i === logicalIndex));
     }
 
-    // The floating prev/next buttons should sit on the sides of the active
-    // card's PHOTO, not the whole viewport (which also includes the text
-    // body below it — a CSS top:50% guess lands inside that text on
-    // narrower cards, where the photo takes up proportionally less height).
-    // Live-measured, same as applyTransform() above, so it stays correct at
-    // any card size instead of guessing a fixed aspect-ratio constant.
+    // The rail prev/next buttons live outside .carousel-viewport (which has
+    // overflow:hidden) as children of .carousel-nav, positioned via CSS
+    // relative to .carousel-section (position:relative). They should sit
+    // vertically centered on the WHOLE viewport block (photo+text), which
+    // itself varies slightly in height between cards (different
+    // description lengths) — live-measured, same as applyTransform()
+    // above, instead of guessing a fixed constant. Only takes effect where
+    // the CSS actually makes .carousel-nav__btn--rail position:absolute
+    // (see the ≤768px fallback in the stylesheet, where this inline style
+    // is simply ignored since the rule sets position:static there).
     function positionNavButtons() {
-      const media = cards[currentSlot].querySelector('.property-card__media');
-      if (!media) return;
-      const mediaRect = media.getBoundingClientRect();
       const viewportRect = viewport.getBoundingClientRect();
-      const mediaCenter = Math.round(mediaRect.top + mediaRect.height / 2 - viewportRect.top);
-      prevBtn.style.top = `${mediaCenter}px`;
-      nextBtn.style.top = `${mediaCenter}px`;
+      const sectionRect = viewport.closest('.carousel-section').getBoundingClientRect();
+      const centerY = Math.round(viewportRect.top + viewportRect.height / 2 - sectionRect.top);
+      prevBtn.style.top = `${centerY}px`;
+      nextBtn.style.top = `${centerY}px`;
     }
 
     function update() {
