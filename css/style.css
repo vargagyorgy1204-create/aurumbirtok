@@ -948,14 +948,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    measurements instead of guessed viewport-unit constants.
    ========================================================================== */
 .carousel-section {
-  position: relative;
-  padding: 7rem var(--container-pad) 7rem;
+  padding: 7rem 0 7rem 0;
 }
 .carousel-section__head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  padding: 0 var(--container-pad);
   margin-bottom: 3rem;
+}
+.carousel-section__head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 .carousel-section__desc {
   max-width: 320px;
@@ -963,6 +968,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 0.95rem;
   line-height: 1.6;
   text-align: right;
+}
+.carousel-section__nav {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
 }
 
 /* Header cascade — fades in once, the first time the section scrolls into
@@ -1102,58 +1112,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   pointer-events: none;
 }
 
-/* Rail variant — sits OUTSIDE the photo, on the section's own stable
-   white background, at the outer edge of .carousel-section's padding box
-   (left:0/right:0 relative to the section, which is now position:relative
-   with a real var(--container-pad) gutter instead of bleeding edge to
-   edge). Solid dark circle — no glass needed, the background underneath
-   is always the same flat white, not a busy photo. `top` is set in px by
-   positionNavButtons() in script.js (live-measures .carousel-viewport's
-   own vertical center, since the buttons now flank the WHOLE card block,
-   not just the photo) and transitions smoothly instead of snapping —
-   different cards' text bodies are different heights, which shifts the
-   viewport's own height slightly between slides. */
-.carousel-nav__btn--rail {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 48px;
-  height: 48px;
-  background: var(--color-dark);
-  border: none;
-  color: var(--color-white);
-  transition: top 0.5s ease, background var(--transition), color var(--transition);
-}
-.carousel-nav__btn--rail svg {
-  width: 17px;
-  height: 17px;
-}
-.carousel-nav__btn--rail:hover {
-  background: #333;
-  color: var(--color-white);
-}
-#carPrev.carousel-nav__btn--rail { left: 0; }
-#carNext.carousel-nav__btn--rail { right: 0; }
-
-/* Below the tablet breakpoint, var(--container-pad) is too narrow for a
-   rail button to sit outside the card without overlap — fall back to the
-   button's natural place in the .carousel-nav row, alongside the dots. */
-@media (max-width: 768px) {
-  .carousel-nav__btn--rail {
-    position: static;
-    transform: none;
-    width: 38px;
-    height: 38px;
-    background: var(--color-white);
-    color: var(--color-dark);
-    border: 1.5px solid var(--color-dark);
-  }
-  .carousel-nav__btn--rail:hover {
-    background: var(--color-dark);
-    color: var(--color-white);
-  }
-}
 .carousel-dots {
   display: flex;
   align-items: center;
@@ -2175,6 +2133,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .footer__top-nav { flex-wrap: wrap; gap: 1rem 1.5rem; }
 
   .carousel-section__head { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+  .carousel-section__head-right { align-items: flex-start; width: 100%; }
   .carousel-section__desc { text-align: left; max-width: none; }
   .property-card { opacity: 0.4; transform: scale(0.85); }
 
