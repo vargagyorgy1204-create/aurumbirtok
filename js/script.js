@@ -356,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=80',
       avatar: 'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&w=100&q=80',
-      name: 'Kovács Bence',
+      name: 'Kovács Petra',
       role: 'Első lakásvásárló',
       property: 'Megvásárolt ingatlan: Letisztult családi otthon a hegyoldalban',
       quote: '„Elsőlakás-vásárlóként sok kérdésem volt, de az Aurum Birtok csapata minden lépésnél türelmesen elmagyarázott mindent. Ma már otthon érzem magam a saját falaim között.”',
