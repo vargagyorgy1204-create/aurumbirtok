@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const testimonials = [
     {
       image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1400&q=80',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80',
+      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
       name: 'Horváth Katalin',
       role: 'Vásárló ügyfél',
       property: 'Megvásárolt ingatlan: Panorámás villa a Rózsadombon',
@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80',
-      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
       name: 'Balogh Gábor',
       role: 'Eladó ügyfél',
       property: 'Eladott ingatlan: Tóparti design villa',
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=80',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80',
+      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
       name: 'Farkas Nóra',
       role: 'Befektető ügyfél',
       property: 'Befektetés: Duna-parti penthouse magánmedencével',
@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=80',
-      avatar: 'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&w=100&q=80',
+      avatar: 'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
       name: 'Kovács Petra',
       role: 'Első lakásvásárló',
       property: 'Megvásárolt ingatlan: Letisztult családi otthon a hegyoldalban',
