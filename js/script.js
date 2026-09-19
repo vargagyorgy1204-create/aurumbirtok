@@ -220,10 +220,27 @@ document.addEventListener('DOMContentLoaded', () => {
       dots.forEach((dot, i) => dot.classList.toggle('is-active', i === logicalIndex));
     }
 
+    // The floating prev/next buttons should sit on the sides of the active
+    // card's PHOTO, not the whole viewport (which also includes the text
+    // body below it — a CSS top:50% guess lands inside that text on
+    // narrower cards, where the photo takes up proportionally less height).
+    // Live-measured, same as applyTransform() above, so it stays correct at
+    // any card size instead of guessing a fixed aspect-ratio constant.
+    function positionNavButtons() {
+      const media = cards[currentSlot].querySelector('.property-card__media');
+      if (!media) return;
+      const mediaRect = media.getBoundingClientRect();
+      const viewportRect = viewport.getBoundingClientRect();
+      const mediaCenter = Math.round(mediaRect.top + mediaRect.height / 2 - viewportRect.top);
+      prevBtn.style.top = `${mediaCenter}px`;
+      nextBtn.style.top = `${mediaCenter}px`;
+    }
+
     function update() {
       applyTransform(isFirstUpdate);
       isFirstUpdate = false;
       render();
+      positionNavButtons();
     }
 
     function stepTo(slot) {
@@ -255,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let resizeTimer;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => applyTransform(true), 150);
+      resizeTimer = setTimeout(() => { applyTransform(true); positionNavButtons(); }, 150);
     });
 
     update();

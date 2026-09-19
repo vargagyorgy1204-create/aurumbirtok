@@ -1101,6 +1101,55 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   cursor: not-allowed;
   pointer-events: none;
 }
+
+/* Floating variant — sits on the sides of the center photo inside
+   .carousel-viewport (already position:relative; overflow:hidden — edges
+   at 0 stay within its own box, so no clipping). Same "liquid glass"
+   recipe as .hero__badge: tinted blur + gradient rim + glossy corner
+   highlight, so it reads as intentional glass over any photo underneath. */
+.carousel-nav__btn--floating {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: none;
+  color: var(--color-white);
+  overflow: hidden;
+}
+.carousel-nav__btn--floating::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.05) 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.carousel-nav__btn--floating::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 70% 55% at 18% 12%, rgba(255,255,255,0.28), transparent 65%);
+  pointer-events: none;
+}
+.carousel-nav__btn--floating svg {
+  position: relative;
+  z-index: 1;
+}
+.carousel-nav__btn--floating:hover {
+  background: rgba(255,255,255,0.22);
+  color: var(--color-white);
+}
+#carPrev.carousel-nav__btn--floating { left: var(--container-pad); }
+#carNext.carousel-nav__btn--floating { right: var(--container-pad); }
 .carousel-dots {
   display: flex;
   align-items: center;
