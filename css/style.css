@@ -1155,7 +1155,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      zoom-out), which visually cancels the zoom-out and makes the cards look
      "stuck" at a fixed on-screen size while every other (capped) section
      shrinks normally. */
-  max-width: 1330px;
+  max-width: 1264px;
   margin: 3.5rem auto 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1168,7 +1168,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      cards read taller/more prominent and the bottom-right wide card sits
      shorter — same 45vw total, so the spanning hero card's own height is
      unchanged. */
-  grid-template-rows: 25.65vw 17.1vw;
+  grid-template-rows: 24.37vw 16.25vw;
   gap: 2rem;
   text-align: left;
 }
