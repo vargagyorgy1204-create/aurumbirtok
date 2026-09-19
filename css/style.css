@@ -1104,20 +1104,31 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* Floating variant — sits on the sides of the center photo inside
    .carousel-viewport (already position:relative; overflow:hidden — edges
-   at 0 stay within its own box, so no clipping). Same "liquid glass"
-   recipe as .hero__badge: tinted blur + gradient rim + glossy corner
-   highlight, so it reads as intentional glass over any photo underneath. */
+   at 0 stay within its own box, so no clipping). Same "dark liquid glass"
+   recipe as .testimonial-card (rgba(30,30,30,0.4) — reads clearly over
+   both light and dark photos, unlike a light-tinted glass) + gradient rim
+   + glossy corner highlight. Bigger than the base button (48px vs 38px)
+   for visibility over busy photo backgrounds. `top` is set in px by
+   positionNavButtons() in script.js (JS measures the active card's photo,
+   not the whole card+text block) and transitions smoothly instead of
+   snapping — different cards' text bodies are different heights, which
+   shifts each card's own vertical center within the viewport's
+   align-items:center track, so the target top value genuinely changes
+   between slides. */
 .carousel-nav__btn--floating {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
-  background: rgba(255,255,255,0.14);
+  width: 48px;
+  height: 48px;
+  background: rgba(30, 30, 30, 0.4);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border: none;
   color: var(--color-white);
   overflow: hidden;
+  transition: top 0.5s ease, background var(--transition), color var(--transition), opacity var(--transition);
 }
 .carousel-nav__btn--floating::before {
   content: '';
@@ -1143,9 +1154,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .carousel-nav__btn--floating svg {
   position: relative;
   z-index: 1;
+  width: 17px;
+  height: 17px;
 }
 .carousel-nav__btn--floating:hover {
-  background: rgba(255,255,255,0.22);
+  background: rgba(30, 30, 30, 0.6);
   color: var(--color-white);
 }
 #carPrev.carousel-nav__btn--floating { left: var(--container-pad); }
@@ -2220,6 +2233,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .team__grid { grid-template-columns: 1fr; }
   .property-card { flex: 0 0 60vw; opacity: 0.3; transform: scale(0.85); }
   .carousel-nav__btn { width: 34px; height: 34px; font-size: 0.8rem; }
+  /* Wins over the rule above (same specificity, later in source) — the
+     floating glass buttons stay bigger than the plain mobile default so
+     they're still visible over the photo at this breakpoint too. */
+  .carousel-nav__btn--floating { width: 42px; height: 42px; }
   .carousel-dot { width: 5px; height: 5px; }
   .carousel-dot.is-active { width: 16px; }
   .footer__grid { grid-template-columns: 1fr; gap: 2rem; }
