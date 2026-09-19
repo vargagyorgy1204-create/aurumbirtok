@@ -997,7 +997,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    the card width is a large share of the viewport on purpose (~60%), so at
    most one neighbor fits, mostly cropped off by .carousel-viewport's overflow:hidden. */
 .property-card {
-  flex: 0 0 clamp(219px, 49.5vw, 700px);
+  flex: 0 0 clamp(206px, 46.5vw, 658px);
   opacity: 0.3;
   transform: scale(0.8);
   transition: transform 0.5s ease, opacity 0.5s ease;
@@ -1077,8 +1077,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin-top: 2.5rem;
 }
 .carousel-nav__btn {
-  width: 41px;
-  height: 41px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1.5px solid var(--color-dark);
   background: var(--color-white);
@@ -1089,8 +1089,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   transition: background var(--transition), color var(--transition), opacity var(--transition);
 }
 .carousel-nav__btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 .carousel-nav__btn:hover {
   background: var(--color-dark);
