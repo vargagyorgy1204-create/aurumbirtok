@@ -51,20 +51,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.getElementById('navLinks');
 
   if (burgerBtn && navLinks) {
-    burgerBtn.addEventListener('click', () => {
-      const isOpen = navLinks.classList.toggle('is-open');
+    // .menu-open locks page scroll while the full-screen menu is showing.
+    const setMenu = isOpen => {
+      navLinks.classList.toggle('is-open', isOpen);
       burgerBtn.classList.toggle('is-active', isOpen);
       burgerBtn.setAttribute('aria-expanded', String(isOpen));
-    });
+      burgerBtn.setAttribute('aria-label', isOpen ? 'Menü bezárása' : 'Menü megnyitása');
+      document.documentElement.classList.toggle('menu-open', isOpen);
+    };
 
-    navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('is-open');
-        burgerBtn.classList.remove('is-active');
-        burgerBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
+    burgerBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+    // Widening past the mobile breakpoint hides the burger, so close first.
+    window.matchMedia('(min-width: 769px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
   }
+
+  /* ---------- Scroll-reveal threshold ----------
+     On phones and tablets some sections are more than twice the screen
+     height, so 50% of them can never be visible at once and they would
+     stay blank. Large desktop screens keep the original 50% timing. */
+  const REVEAL_THRESHOLD = window.matchMedia('(max-width: 1024px), (max-height: 600px)').matches ? 0.1 : 0.5;
 
   /* ---------- Intro (Miért mi) entrance ----------
      Small, scoped IntersectionObserver (same proven pattern used across the
@@ -83,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: REVEAL_THRESHOLD });
       introObserver.observe(introSection);
     }
   }
@@ -296,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: REVEAL_THRESHOLD });
       carouselSectionObserver.observe(carouselSection);
     } else if (carouselSection) {
       carouselSection.classList.add('is-in');
@@ -319,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: REVEAL_THRESHOLD });
       featuredObserver.observe(featuredGrid);
     }
   }
@@ -479,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: REVEAL_THRESHOLD });
       testimonialObserver.observe(testimonialShowcase);
     }
 
@@ -500,7 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
               observer.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.5 });
+        }, { threshold: REVEAL_THRESHOLD });
         testimonialsHeadObserver.observe(testimonialsSection);
       }
     }
@@ -524,7 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: REVEAL_THRESHOLD });
       faqObserver.observe(faqSection);
     }
   }
@@ -547,9 +553,23 @@ document.addEventListener('DOMContentLoaded', () => {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.5 });
+      }, { threshold: REVEAL_THRESHOLD });
       ctaPanelObserver.observe(ctaPanelWrap);
     }
+  }
+
+  /* ---------- Contact form (demo) ----------
+     Nothing is sent. The browser's own validation runs first, so "submit"
+     only fires for a well-formed email address. */
+  const form = document.querySelector('.cta-panel__subscribe');
+  const formStatus = document.querySelector('.cta-panel__status');
+  if (form && formStatus) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      form.reset();
+      formStatus.textContent = 'Köszönjük! Ez egy demó oldal, az űrlap nem küld adatot.';
+    });
+    form.addEventListener('input', () => { formStatus.textContent = ''; });
   }
 
 });

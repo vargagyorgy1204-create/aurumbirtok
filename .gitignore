@@ -5,3 +5,6 @@ ehthumbs.db
 
 # Editor/OS junk
 .DS_Store
+
+# Local audit output
+audit/
