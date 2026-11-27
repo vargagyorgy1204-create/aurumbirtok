@@ -3,6 +3,56 @@
    Strict black / white / gray editorial palette.
    ========================================================================== */
 
+/* ---------- Self-hosted fonts (SIL Open Font License) ---------- */
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../fonts/bodoni-moda-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../fonts/bodoni-moda-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../fonts/inter-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../fonts/inter-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(../fonts/manrope-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(../fonts/manrope-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ---------- Custom properties ---------- */
 :root {
   --color-white: #FFFFFF;
@@ -2060,36 +2110,8 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .featured { overflow-x: clip; }
 
 /* ==========================================================================
-   DEMO MARKING + demo form message
+   DEMO MARKING (footer line) + demo form message
    ========================================================================== */
-/* 44px tap area; the visible pill inside it is smaller, so it stays below
-   the hero's button and corner text. */
-.demo-pill {
-  position: fixed;
-  left: 0.75rem;
-  bottom: -4px;
-  z-index: 800;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-white);
-}
-.demo-pill span {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.3);
-  background: rgba(30,30,30,0.82);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  line-height: 1.4;
-  transition: background var(--transition);
-}
-.demo-pill:hover span { background: var(--color-dark); }
-
-/* Room under the last footer row so the pill never sits on it. */
-.footer { padding-bottom: 3.5rem; }
 .footer__disclaimer {
   padding-top: 1.5rem;
   font-size: 0.8rem;
@@ -2108,9 +2130,41 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* ==========================================================================
    RESPONSIVE FIXES — kept last so they win over the rules above.
    ========================================================================== */
-/* Wordmark stays inside the page padding on tablets. */
-@media (min-width: 481px) and (max-width: 1024px) {
-  .hero__wordmark { font-size: 11.6vw; }
+/* Wordmark always fits between the page paddings: the text is about 7.46em
+   wide, and 20px covers a desktop scrollbar (which 100vw includes). Phones
+   up to 480px wrap it onto two lines instead. */
+@media (min-width: 481px) {
+  .hero__wordmark {
+    --wordmark-fit: calc((100vw - 2 * var(--container-pad) - 20px) / 7.5);
+    font-size: min(10.2rem, var(--wordmark-fit));
+  }
+}
+
+/* Short laptop screens: the whole hero fits without scrolling. Sizes and
+   gaps follow the screen height; the stat cards are anchored to the bottom. */
+@media (min-width: 769px) and (max-height: 860px) {
+  .hero { min-height: 540px; }
+  .hero__overlay { padding-bottom: 0; }
+  .navbar__logo-img { height: clamp(60px, 10.5svh, 88px); }
+  .hero__wordmark {
+    font-size: min(10.2rem, var(--wordmark-fit), 20svh);
+    margin: 0.4em 0 0.36em;
+  }
+  .hero__eyebrow { margin-bottom: clamp(0.25rem, 1svh, 0.6rem); }
+  .hero__subheading { font-size: clamp(1.35rem, 3.9svh, 1.9rem); line-height: 1.35; }
+
+  .hero__badge { width: 168px; padding: clamp(0.6rem, 1.7svh, 1.15rem) 1.1rem; }
+  .hero__badge-num { font-size: clamp(1.5rem, 4.2svh, 2.1rem); }
+  .hero__badge-label { margin-top: 0; }
+  .hero__badge-desc { margin-top: clamp(0.25rem, 1svh, 0.65rem); }
+  .hero__badge--1,
+  .hero__badge--2 { top: auto; }
+  .hero__badge--1 { bottom: clamp(4rem, 12svh, 6rem); right: calc(var(--container-pad) + 184px); }
+  .hero__badge--2 { bottom: calc(clamp(4rem, 12svh, 6rem) + clamp(3rem, 12svh, 6rem)); }
+
+  .hero__cta,
+  .hero__corner-text--left,
+  .hero__corner-text--right { bottom: clamp(1.25rem, 4svh, 2.5rem); }
 }
 
 /* Full-screen mobile menu. position:fixed only covers the viewport, and
@@ -2214,7 +2268,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--color-gray-light);
+  background: #8a8a8a; /* 3.4:1 on white */
   transition: background var(--transition), width var(--transition);
 }
 .testimonial-dot::before { background: rgba(255,255,255,0.4); }
