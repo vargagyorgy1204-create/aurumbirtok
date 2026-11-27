@@ -7,7 +7,7 @@
 :root {
   --color-white: #FFFFFF;
   --color-dark: #1E1E1E;
-  --color-gray-medium: #797979;
+  --color-gray-medium: #666666; /* AA on white and on --color-gray-light */
   --color-gray-light: #F2F2F2;
 
   --font-serif: "Bodoni Moda", "DM Serif Display", Georgia, serif;
@@ -25,9 +25,6 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
-/* Set by the preloader's JS while it's on screen, so the page underneath
-   can't be scrolled during that brief pause. */
-html.preloader-active { overflow: hidden; }
 
 body {
   font-family: var(--font-sans);
@@ -38,7 +35,7 @@ body {
   overflow-x: hidden;
 }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { text-decoration: none; color: inherit; }
 ul { list-style: none; }
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
@@ -105,61 +102,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* ==========================================================================
-   PRELOADER — brief branded pause before the page appears: the logo mark
-   breathes (scale + opacity pulse) on a dark overlay, with a thin expanding
-   ring for a quiet "alive" touch. Self-contained (own timing, no shared
-   easing vars) — independent of anything else on the page. JS (script.js)
-   removes it outright under prefers-reduced-motion, and this file's own
-   media query below is a no-JS/defense-in-depth backstop for that.
-   ========================================================================== */
-.preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-dark);
-  transition: opacity 0.6s ease;
-}
-.preloader.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-.preloader__logo {
-  position: relative;
-  z-index: 1;
-  height: 168px;
-  width: auto;
-  /* Same recolor trick as the navbar/footer logo — the PNG is a dark mark
-     on transparent, flipped to white to read against the dark overlay. */
-  filter: brightness(0) invert(1);
-  animation: preloaderPulse 1.8s ease-in-out infinite;
-}
-.preloader__ring {
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  animation: preloaderRing 1.8s ease-out infinite;
-}
-@keyframes preloaderPulse {
-  0%, 100% { transform: scale(0.94); opacity: 0.55; }
-  50% { transform: scale(1); opacity: 1; }
-}
-@keyframes preloaderRing {
-  0% { transform: scale(0.6); opacity: 0.5; }
-  100% { transform: scale(1.15); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .preloader__logo,
-  .preloader__ring {
-    animation: none;
-  }
-}
-
-/* ==========================================================================
    HERO — full-bleed photo with all content overlaid on top of it
    ========================================================================== */
 .hero {
@@ -177,6 +119,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   inset: 0;
   z-index: 0;
 }
+.hero__bg picture { display: contents; }
 .hero__bg-img {
   width: 100%;
   height: 100%;
@@ -219,11 +162,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   justify-content: space-between;
   padding: 0 0 0.15rem;
   position: relative;
-  /* One-shot cascade-in entrance, timed to land right as the preloader
-     lifts (see js/script.js's MIN_MS) — pure CSS, no scroll/observer
-     dependency. fill-mode:forwards keeps the settled state permanently. */
+  /* One-shot 300ms entrance; fill-mode:forwards keeps the settled state. */
   opacity: 0;
-  animation: heroFadeSlideDown 900ms ease-out 2.5s forwards;
+  animation: heroFadeSlideDown 300ms ease-out forwards;
 }
 @keyframes heroFadeSlideDown {
   from { opacity: 0; transform: translateY(-12px); }
@@ -301,28 +242,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .navbar__links a:hover { opacity: 0.6; }
 
-.navbar__socials {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.navbar__socials a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.3);
-  background: rgba(255,255,255,0.06);
-  color: var(--color-white);
-  transition: background var(--transition), border-color var(--transition);
-}
-.navbar__socials a:hover {
-  background: rgba(255,255,255,0.18);
-  border-color: rgba(255,255,255,0.5);
-}
-
 .navbar__burger {
   display: none;
   flex-direction: column;
@@ -347,14 +266,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .hero__intro {
   max-width: 340px;
   opacity: 0;
-  animation: heroFadeSlideUp 900ms ease-out 2.9s forwards;
+  animation: heroFadeSlideUp 300ms ease-out forwards;
 }
 @keyframes heroFadeSlideUp {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .hero__eyebrow {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -396,7 +315,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   margin: 0.5em 0 0.5em;
   pointer-events: none;
   opacity: 0;
-  animation: heroWordmarkIn 1000ms ease-out 2.7s forwards;
+  animation: heroWordmarkIn 300ms ease-out forwards;
 }
 @keyframes heroWordmarkIn {
   from { opacity: 0; transform: scale(0.98); }
@@ -467,9 +386,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   max-width: 8em;
 }
 .hero__badge-desc {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.4;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.82);
   margin-top: 0.65rem;
 }
 /* Badges along the right edge, so the left text column (eyebrow + tagline +
@@ -478,13 +397,13 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .hero__badge--2 {
   top: 52%; right: var(--container-pad);
   opacity: 0;
-  animation: heroFadeSlideUpLg 900ms ease-out 3.25s forwards;
+  animation: heroFadeSlideUpLg 300ms ease-out forwards;
 }
 .hero__badge--3 { top: 72%; right: var(--container-pad); }
 .hero__badge--1 {
   top: 72%; right: calc(var(--container-pad) + 192px);
   opacity: 0;
-  animation: heroFadeSlideUpLg 900ms ease-out 3.1s forwards;
+  animation: heroFadeSlideUpLg 300ms ease-out forwards;
 }
 @keyframes heroFadeSlideUpLg {
   from { opacity: 0; transform: translateY(20px); }
@@ -511,7 +430,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
      first half of every keyframe step below so the entrance slide never
      knocks the centering off. */
   opacity: 0;
-  animation: heroCtaIn 900ms ease-out 3.4s forwards;
+  animation: heroCtaIn 300ms ease-out forwards;
 }
 @keyframes heroCtaIn {
   from { opacity: 0; transform: translate(-50%, 16px); }
@@ -550,12 +469,12 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .hero__corner-text--left {
   left: var(--container-pad); bottom: 2.5rem; max-width: none; white-space: nowrap;
   opacity: 0;
-  animation: heroFade 900ms ease-out 3.5s forwards;
+  animation: heroFade 300ms ease-out forwards;
 }
 .hero__corner-text--right {
   right: var(--container-pad); bottom: 2.5rem; text-align: right;
   opacity: 0;
-  animation: heroFade 900ms ease-out 3.6s forwards;
+  animation: heroFade 300ms ease-out forwards;
 }
 @keyframes heroFade {
   from { opacity: 0; }
@@ -769,7 +688,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -906,28 +825,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   color: #B8B8B8;
   margin: 0.25rem 0 0.75rem;
 }
-.team-card__socials {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: center;
-  font-size: 0.75rem;
-}
-.team-card__socials a {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #444;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color var(--transition), background var(--transition);
-}
-.team-card__socials a:hover {
-  background: var(--color-white);
-  color: var(--color-dark);
-  border-color: var(--color-white);
-}
-
 /* Placed AFTER the unconditional .team-card rules above — same lesson as
    the hero's reduced-motion fix: @media doesn't add specificity, so this
    would lose the cascade to them if declared earlier in the file, even
@@ -1963,7 +1860,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .footer__grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr;
   gap: 2.5rem;
   padding-bottom: 3rem;
   border-bottom: 1px solid #3A3A3A;
@@ -1993,30 +1890,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .footer__col ul { display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.9rem; }
 .footer__col a { transition: opacity var(--transition); }
 .footer__col a:hover { opacity: 0.6; }
-.footer__socials-desc {
-  color: #B8B8B8;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  max-width: 220px;
-  margin-bottom: 1rem;
-}
-.footer__socials { display: flex; gap: 0.75rem; }
-.footer__socials a {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid #444;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  transition: border-color var(--transition), background var(--transition), color var(--transition);
-}
-.footer__socials a:hover {
-  background: var(--color-white);
-  color: var(--color-dark);
-  border-color: var(--color-white);
-}
 .footer__bottom {
   padding-top: 1.5rem;
   display: flex;
@@ -2025,14 +1898,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 1rem;
   font-size: 0.8rem;
   color: #8A8A8A;
-}
-.footer__credit {
-  color: var(--color-white);
-  font-weight: 600;
-  transition: opacity var(--transition);
-}
-.footer__credit:hover {
-  opacity: 0.7;
 }
 
 /* ==========================================================================
@@ -2076,7 +1941,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 @media (max-width: 768px) {
   .navbar__burger { display: flex; }
-  .navbar__socials { display: none; }
   /* Nowrap (single row, desktop request) overflows this narrow column now
      that the badges match the 40px avatar size — let it wrap here. */
   .intro__partners-logos { flex-wrap: wrap; row-gap: 0.75rem; }
@@ -2179,7 +2043,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   /* Fallback: let the wordmark wrap to two lines if one line no longer fits legibly */
   .hero__wordmark { white-space: normal; line-height: 0.95; }
   .hero__badge { padding: 0.5rem 0.75rem; }
-  .hero__badge-label { font-size: 0.62rem; }
+  .hero__badge-label { font-size: 0.75rem; }
   .team__grid { grid-template-columns: 1fr; }
   .property-card { flex: 0 0 60vw; opacity: 0.3; transform: scale(0.85); }
   .carousel-nav__btn { width: 34px; height: 34px; font-size: 0.8rem; }
@@ -2255,7 +2119,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 @media (max-width: 768px) {
   .hero__overlay { z-index: auto; }
   /* Fade only, and "backwards" fill so nothing persists afterwards. */
-  .navbar { opacity: 1; animation: heroFade 900ms ease-out 2.5s backwards; }
+  .navbar { opacity: 1; animation: heroFade 300ms ease-out backwards; }
   .navbar__burger { position: relative; z-index: 910; }
   .navbar__burger.is-active span { background: var(--color-dark); }
 
@@ -2306,3 +2170,84 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .hero__intro { max-width: 240px; }
   .hero__subheading { font-size: 1.45rem; line-height: 1.35; }
 }
+
+/* ==========================================================================
+   TAP TARGETS (44px) and contrast
+   ========================================================================== */
+.btn { min-height: 44px; justify-content: center; }
+
+.navbar__burger {
+  width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  margin-right: -6px;
+}
+
+@media (min-width: 769px) {
+  .navbar__links { padding-top: 0; padding-bottom: 0; }
+  .navbar__links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+.carousel-nav__btn,
+.testimonial-card__nav button { width: 44px; height: 44px; flex-shrink: 0; }
+
+/* Dots: the button is the hit area, ::before is the visible dot. Mouse
+   screens keep them closer together (24px); touch screens get 44px. */
+.carousel-dots,
+.testimonial-dots { gap: 0; flex-wrap: wrap; justify-content: center; }
+.testimonial-dots { bottom: 5px; width: max-content; }
+.carousel-dot,
+.carousel-dot.is-active,
+.testimonial-dot,
+.testimonial-dot.is-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 44px;
+  background: none;
+  border-radius: 12px;
+}
+.carousel-dot::before,
+.testimonial-dot::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-gray-light);
+  transition: background var(--transition), width var(--transition);
+}
+.testimonial-dot::before { background: rgba(255,255,255,0.4); }
+.carousel-dot.is-active::before { width: 20px; background: var(--color-dark); }
+.testimonial-dot.is-active::before { width: 20px; background: var(--color-white); }
+@media (max-width: 1024px), (pointer: coarse) {
+  .carousel-dot,
+  .carousel-dot.is-active,
+  .testimonial-dot,
+  .testimonial-dot.is-active { width: 44px; }
+}
+@media (max-width: 480px) {
+  /* eight 44px dots need almost the full screen width */
+  .carousel-dots { margin: 0 calc(-1 * var(--container-pad)); }
+}
+
+.featured-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+}
+
+.footer__col ul { gap: 0; }
+.footer__col li { display: flex; align-items: center; min-height: 44px; }
+.footer__col li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+/* inline padding enlarges the hit area without moving the sentence */
+.footer__disclaimer a { padding: 0.9rem 0.25rem; }
+
+/* Neighbouring carousel cards: fade the photo, but keep their text at
+   4.5:1 instead of fading the whole card. */
+.property-card:not(.is-active) { opacity: 1; }
+.property-card__media img { transition: transform var(--transition), opacity 0.5s ease; }
+.property-card:not(.is-active) .property-card__media img { opacity: 0.35; }
+.property-card:not(.is-active) :is(.property-card__title, .property-card__price, .property-card__desc, .property-card__meta) { color: #707070; }
+.property-card:not(.is-active) .property-card__cta { background: #707070; border-color: #707070; color: var(--color-white); }

@@ -1,48 +1,7 @@
 /* ==========================================================================
    Aurum Birtok Ingatlan — vanilla JS
-   Preloader, hamburger menu, FAQ accordion, property carousel.
+   Hamburger menu, FAQ accordion, property carousel.
    ========================================================================== */
-
-/* ---------- Preloader ----------
-   Self-contained: runs immediately (not gated behind DOMContentLoaded) since
-   the overlay markup is the first thing in <body> and needs no other init to
-   show — only to hide. Hides once window 'load' fires (all assets, incl.
-   images, in) and a minimum display time has passed, so it never just
-   flashes on a fast connection. A single safety timeout caps how long it can
-   ever stay up, in case 'load' is unexpectedly slow — this targets the one
-   preloader element only, unlike a blanket "reveal everything" timer. */
-(function preloader() {
-  const el = document.getElementById('preloader');
-  if (!el) return;
-
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReducedMotion) {
-    el.remove();
-    return;
-  }
-
-  document.documentElement.classList.add('preloader-active');
-
-  const MIN_MS = 2000;
-  const MAX_MS = 6000;
-  const shownAt = performance.now();
-  let hidden = false;
-
-  function hide() {
-    if (hidden) return;
-    hidden = true;
-    const elapsed = performance.now() - shownAt;
-    const wait = Math.max(0, MIN_MS - elapsed);
-    setTimeout(() => {
-      el.classList.add('is-hidden');
-      document.documentElement.classList.remove('preloader-active');
-      el.addEventListener('transitionend', () => el.remove(), { once: true });
-    }, wait);
-  }
-
-  window.addEventListener('load', hide);
-  setTimeout(hide, MAX_MS);
-})();
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -62,6 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     burgerBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
     navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+    // Esc, or a tap on the menu's empty background, closes it and returns
+    // focus to the burger.
+    const dismiss = () => { setMenu(false); burgerBtn.focus(); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && navLinks.classList.contains('is-open')) dismiss();
+    });
+    navLinks.addEventListener('click', e => { if (!e.target.closest('a')) dismiss(); });
     // Widening past the mobile breakpoint hides the burger, so close first.
     window.matchMedia('(min-width: 769px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
   }
@@ -146,9 +112,12 @@ document.addEventListener('DOMContentLoaded', () => {
       accordionItems.forEach(other => {
         if (other !== item) {
           other.classList.remove('is-open');
+          other.querySelector('.accordion-item__question').setAttribute('aria-expanded', 'false');
           other.querySelector('.accordion-item__answer').style.maxHeight = null;
         }
       });
+
+      question.setAttribute('aria-expanded', String(!isOpen));
 
       if (isOpen) {
         item.classList.remove('is-open');
