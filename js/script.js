@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1400&q=80',
       avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
-      name: 'Horváth Katalin',
+      name: 'Katalin H.',
       role: 'Vásárló ügyfél',
       property: 'Megvásárolt ingatlan: Panorámás villa a Rózsadombon',
       quote: '„Az Aurum Birtok csapata rendkívül profin, mégis emberi hozzáállással segített megtalálni álmaink otthonát. Minden lépésnél számíthattunk rájuk.”',
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=80',
       avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
-      name: 'Balogh Gábor',
+      name: 'Gábor B.',
       role: 'Eladó ügyfél',
       property: 'Eladott ingatlan: Tóparti design villa',
       quote: '„Ingatlanunk értékesítése gördülékenyen és a vártnál magasabb áron zárult. Köszönjük a szakértő tanácsadást és a diszkrét ügyintézést!”',
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=80',
       avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
-      name: 'Farkas Nóra',
+      name: 'Nóra F.',
       role: 'Befektető ügyfél',
       property: 'Befektetés: Duna-parti penthouse magánmedencével',
       quote: '„Kifogástalan kommunikáció, mély piaci ismeret és valódi figyelem az ügyfél igényeire. Csak ajánlani tudom mindenkinek.”',
@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=80',
       avatar: 'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&crop=faces&w=100&h=100&q=80',
-      name: 'Kovács Petra',
+      name: 'Petra K.',
       role: 'Első lakásvásárló',
       property: 'Megvásárolt ingatlan: Letisztult családi otthon a hegyoldalban',
       quote: '„Elsőlakás-vásárlóként sok kérdésem volt, de az Aurum Birtok csapata minden lépésnél türelmesen elmagyarázott mindent. Ma már otthon érzem magam a saját falaim között.”',

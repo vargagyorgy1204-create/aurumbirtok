@@ -2112,12 +2112,29 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 /* ==========================================================================
    DEMO MARKING (footer line) + demo form message
    ========================================================================== */
-.footer__disclaimer {
+.footer__concept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
   padding-top: 1.5rem;
-  font-size: 0.8rem;
-  color: #B8B8B8;
 }
-.footer__disclaimer a { text-decoration: underline; }
+.footer__disclaimer { font-size: 0.8rem; color: #B8B8B8; }
+.footer__credit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 28px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  border: 1px solid #B8B8B8;
+  border-radius: 999px;
+  transition: background-color 0.25s, color 0.25s;
+}
+.footer__credit:hover { background: #fff; color: #1E1E1E; }
 
 .cta-panel__status {
   max-width: 440px;
@@ -2295,8 +2312,6 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .footer__col ul { gap: 0; }
 .footer__col li { display: flex; align-items: center; min-height: 44px; }
 .footer__col li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
-/* inline padding enlarges the hit area without moving the sentence */
-.footer__disclaimer a { padding: 0.9rem 0.25rem; }
 
 /* Neighbouring carousel cards: fade the photo, but keep their text at
    4.5:1 instead of fading the whole card. */
